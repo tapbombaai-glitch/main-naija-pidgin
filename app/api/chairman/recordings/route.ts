@@ -12,7 +12,7 @@ const ADMIN_EMAIL = "tapbomba.ai@gmail.com";
 const CAMPAIGN_START_ISO = "2026-11-21T16:00:00.000Z";
 const CAMPAIGN_START_MS = new Date(CAMPAIGN_START_ISO).getTime();
 
-const PIDGIN_REWARD = 20;
+const PIDGIN_REWARD = 30;
 const NIGERIAN_ENGLISH_REWARD = 30;
 
 // Verify Chairman identity and database profile.
