@@ -1,48 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 
 const WHATSAPP_COMMUNITY_LINK =
   "https://chat.whatsapp.com/DM0KpQtO6MhAmrbnTFZ0Kj?s=cl&p=a&mlu=4&ilr=4&iam=2";
 
-// ONLY 12 CONFIRMED VOICES - Matches your WA files 100%
-// WA0038, WA0039, WA0040, WA0042, WA0043, WA0044 go enter here once you tell me wetin dem talk
 const DEMO_TRANSLATIONS = [
-  { en: "How much is the delivery?", pidgin: "How much be delivery?" }, // WA0024
-  { en: "How much is this?", pidgin: "How much be this?" }, // WA0025
-  { en: "I want to buy", pidgin: "I wan buy" }, // WA0027
-  { en: "I have sent the money", pidgin: "I don send the money" }, // WA0028
+  { en: "How much is the delivery?", pidgin: "How much be delivery?", audio: "/voices/WA0024.opus" },
+  { en: "How much is this?", pidgin: "How much be this?", audio: "/voices/WA0025.opus" },
+  { en: "I want to buy", pidgin: "I wan buy", audio: "/voices/WA0027.opus" },
+  { en: "I have sent the money", pidgin: "I don send the money", audio: "/voices/WA0028.opus" },
   {
     en: "Can you deliver to Port Harcourt?",
     pidgin: "You fit deliver to Port Harcourt?",
-  }, // WA0029
-  { en: "Good morning", pidgin: "Good morning, how you dey?" }, // WA0030
-  { en: "Thank you very much", pidgin: "Thank you well well" }, // WA0031
-  { en: "What is the price?", pidgin: "Wetin be the price?" }, // WA0032 - FIXED
-  { en: "Please reduce it a little", pidgin: "Abeg reduce am small" }, // WA0033 - FIXED
-  { en: "Is it still available?", pidgin: "E still dey available?" }, // WA0034 - FIXED
-  { en: "I will send it right now", pidgin: "I go send am now now" }, // WA0036 - FIXED
-  { en: "My phone number is", pidgin: "[phone number removed]" }, // WA0037 - PHONE REMOVED
+    audio: "/voices/WA0029.opus",
+  },
+  { en: "Good morning", pidgin: "Good morning, how you dey?", audio: "/voices/WA0030.opus" },
+  { en: "Thank you very much", pidgin: "Thank you well well", audio: "/voices/WA0031.opus" },
+  { en: "What is the price?", pidgin: "Wetin be the price?", audio: "/voices/WA0032.opus" },
+  { en: "Please reduce it a little", pidgin: "Abeg reduce am small", audio: "/voices/WA0033.opus" },
+  { en: "Is it still available?", pidgin: "E still dey available?", audio: "/voices/WA0034.opus" },
+  { en: "I will send it right now", pidgin: "I go send am now now", audio: "/voices/WA0036.opus" },
 ];
 
 type Translation = {
   en: string;
   pidgin: string;
+  audio: string;
 };
 
 export default function MarketplaceDemo() {
   const [input, setInput] = useState("How much is the delivery?");
   const [result, setResult] = useState<Translation>(DEMO_TRANSLATIONS[0]);
   const [notFound, setNotFound] = useState(false);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   function findTranslation(text: string) {
     const q = text.toLowerCase().trim();
-
     if (!q) return null;
-
-    // Exact match only.
-    // This prevents the demo from giving a wrong translation.
     return (
       DEMO_TRANSLATIONS.find(
         (item) => item.en.toLowerCase().trim() === q
@@ -52,58 +49,36 @@ export default function MarketplaceDemo() {
 
   function handleTranslate() {
     const found = findTranslation(input);
-
     if (found) {
       setResult(found);
       setNotFound(false);
-      speak(found.pidgin);
+      playRealVoice(found);
     } else {
       setNotFound(true);
     }
   }
 
-  function speak(text: string) {
-    if (typeof window === "undefined") return;
-
+  function playRealVoice(item: Translation) {
     try {
-      if (!("speechSynthesis" in window)) {
-        alert("Your phone browser no support voice playback.");
-        return;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
       }
-
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-
-      utterance.lang = "en-NG";
-      utterance.rate = 0.92;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-
-      const naijaVoice =
-        voices.find((voice) =>
-          voice.lang.toLowerCase().includes("en-ng")
-        ) ||
-        voices.find((voice) =>
-          voice.lang.toLowerCase().includes("ng")
-        ) ||
-        voices.find((voice) =>
-          voice.lang.toLowerCase().includes("en-gb")
-        ) ||
-        voices.find((voice) =>
-          voice.lang.toLowerCase().includes("en")
-        ) ||
-        voices[0];
-
-      if (naijaVoice) {
-        utterance.voice = naijaVoice;
-      }
-
-      window.speechSynthesis.speak(utterance);
+      const audio = new Audio(item.audio);
+      audioRef.current = audio;
+      setPlaying(item.en);
+      audio.onended = () => setPlaying(null);
+      audio.onerror = () => {
+        setPlaying(null);
+        alert(
+          "Voice file never load. Check say " +
+            item.audio +
+            " dey for public/voices/"
+        );
+      };
+      audio.play();
     } catch (error) {
-      console.error("Speech error:", error);
+      console.error("Audio error:", error);
     }
   }
 
@@ -111,7 +86,7 @@ export default function MarketplaceDemo() {
     setInput(item.en);
     setResult(item);
     setNotFound(false);
-    speak(item.pidgin);
+    playRealVoice(item);
   }
 
   return (
@@ -218,7 +193,7 @@ export default function MarketplaceDemo() {
               marginTop: "4px",
             }}
           >
-            Type English → See Pidgin → Hear Voice
+            Type English → See Pidgin → Hear Real Voice
           </div>
 
           <div
@@ -233,7 +208,7 @@ export default function MarketplaceDemo() {
               borderRadius: "20px",
             }}
           >
-            ✨ TEMPORARY TEST VERSION - NO LOGIN, NO CREDIT
+            ✨ REAL NAIJA VOICE - NO ROBOT
           </div>
         </div>
 
@@ -351,7 +326,7 @@ export default function MarketplaceDemo() {
 
             <button
               type="button"
-              onClick={() => speak(result.pidgin)}
+              onClick={() => playRealVoice(result)}
               style={{
                 width: "100%",
                 marginTop: "12px",
@@ -365,7 +340,9 @@ export default function MarketplaceDemo() {
                 cursor: "pointer",
               }}
             >
-              🔊 LISTEN
+              {playing === result.en
+                ? "⏸️ PLAYING..."
+                : "🔊 LISTEN - REAL VOICE"}
             </button>
           </div>
         )}
@@ -456,7 +433,7 @@ export default function MarketplaceDemo() {
               color: "white",
             }}
           >
-            🔥 Tap To Test — Press Listen
+            🔥 Tap To Test — Real Voice
           </div>
 
           <div
@@ -466,7 +443,7 @@ export default function MarketplaceDemo() {
               marginTop: "2px",
             }}
           >
-            Free demo • No login • No credit dey deduct
+            Free demo • No login • Real Naija voice
           </div>
 
           {DEMO_TRANSLATIONS.map((item, index) => (
@@ -517,7 +494,9 @@ export default function MarketplaceDemo() {
                   cursor: "pointer",
                 }}
               >
-                🔊 LISTEN
+                {playing === item.en
+                  ? "⏸️ PLAYING..."
+                  : "🔊 LISTEN - REAL VOICE"}
               </button>
             </div>
           ))}
@@ -553,7 +532,7 @@ export default function MarketplaceDemo() {
             lineHeight: "1.5",
           }}
         >
-          Demo voice na phone voice for now — free for testing.
+          Real Naija voice dey here now — no robot.
           <br />
           Full real Naija voice dey inside Main Marketplace.
         </div>
