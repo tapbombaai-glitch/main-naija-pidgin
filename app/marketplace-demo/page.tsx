@@ -3,27 +3,30 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 
-// NEW WHATSAPP COMMUNITY LINK - Updated
 const WHATSAPP_COMMUNITY_LINK =
   "https://chat.whatsapp.com/G36zjWYiIWULol3RFcM6Nv?s=cl&p=a&mlu=4&ilr=4&iam=2";
 
+// FIXED - speak = wetin robot go talk, pidgin = wetin screen go show
 const DEMO_TRANSLATIONS = [
-  { en: "How much is the delivery?", pidgin: "How much be delivery?", audio: "/voices/WA0024.opus", pitch: 0.8, rate: 0.95 },
-  { en: "How much is this?", pidgin: "How much be this?", audio: "/voices/WA0025.opus", pitch: 1.3, rate: 1.05 },
-  { en: "I want to buy", pidgin: "I wan buy", audio: "/voices/WA0027.opus", pitch: 0.7, rate: 0.9 },
-  { en: "I have sent the money", pidgin: "I don send the money", audio: "/voices/WA0028.opus", pitch: 1.1, rate: 1.0 },
-  { en: "Can you deliver to Port Harcourt?", pidgin: "You fit deliver to Port Harcourt?", audio: "/voices/WA0029.opus", pitch: 1.4, rate: 1.1 },
-  { en: "Good morning", pidgin: "Good morning, how you dey?", audio: "/voices/WA0030.opus", pitch: 0.9, rate: 0.95 },
-  { en: "Thank you very much", pidgin: "Thank you well well", audio: "/voices/WA0031.opus", pitch: 1.2, rate: 1.0 },
-  { en: "What is the price?", pidgin: "Wetin be the price?", audio: "/voices/WA0032.opus", pitch: 0.8, rate: 1.05 },
-  { en: "Please reduce it a little", pidgin: "Abeg reduce am small", audio: "/voices/WA0033.opus", pitch: 1.0, rate: 0.9 },
-  { en: "Is it still available?", pidgin: "E still dey available?", audio: "/voices/WA0034.opus", pitch: 1.3, rate: 1.0 },
-  { en: "I will send it right now", pidgin: "I go send am now now", audio: "/voices/WA0036.opus", pitch: 0.9, rate: 1.1 },
+  { en: "How much is the delivery?", pidgin: "How much be delivery?", speak: "How much be delivery?", audio: "/voices/WA0024.opus", pitch: 0.8, rate: 0.95 },
+  { en: "How much is this?", pidgin: "How much be this?", speak: "How much be this?", audio: "/voices/WA0025.opus", pitch: 1.3, rate: 1.05 },
+  { en: "I want to buy", pidgin: "I wan buy", speak: "I wan buy", audio: "/voices/WA0027.opus", pitch: 0.7, rate: 0.9 },
+  { en: "I have sent the money", pidgin: "I don send the money", speak: "I don send the money", audio: "/voices/WA0028.opus", pitch: 1.1, rate: 1.0 },
+  { en: "Can you deliver to Port Harcourt?", pidgin: "You fit deliver to Port Harcourt?", speak: "You fit deliver to Port Harcourt?", audio: "/voices/WA0029.opus", pitch: 1.4, rate: 1.1 },
+  { en: "Good morning", pidgin: "Good morning, how you dey?", speak: "Good morning, how you dey?", audio: "/voices/WA0030.opus", pitch: 0.9, rate: 0.95 },
+  { en: "Thank you very much", pidgin: "Thank you well well", speak: "Thank you well well", audio: "/voices/WA0031.opus", pitch: 1.2, rate: 1.0 },
+  { en: "What is the price?", pidgin: "Wetin be the price?", speak: "Wetin be the price?", audio: "/voices/WA0032.opus", pitch: 0.8, rate: 1.05 },
+  // FIXED HERE - robot go talk "ahm" so e go sound like "am"
+  { en: "Please reduce it a little", pidgin: "Abeg reduce am small", speak: "Abeg reduce ahm small", audio: "/voices/WA0033.opus", pitch: 1.0, rate: 0.9 },
+  { en: "Is it still available?", pidgin: "E still dey available?", speak: "E still dey available?", audio: "/voices/WA0034.opus", pitch: 1.3, rate: 1.0 },
+  // FIXED HERE - MAIN PROBLEM - robot go talk "ahm" not "them"
+  { en: "I will send it right now", pidgin: "I go send am now now", speak: "I go send ahm now now", audio: "/voices/WA0036.opus", pitch: 0.9, rate: 1.1 },
 ];
 
 type Translation = {
   en: string;
   pidgin: string;
+  speak: string;
   audio: string;
   pitch: number;
   rate: number;
@@ -85,7 +88,8 @@ export default function MarketplaceDemo() {
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(item.pidgin);
+      // Use speak field, NOT pidgin - so robot go talk correct Pidgin
+      const utter = new SpeechSynthesisUtterance(item.speak);
       utter.lang = "en-NG";
       utter.pitch = item.pitch;
       utter.rate = item.rate;
@@ -123,7 +127,7 @@ export default function MarketplaceDemo() {
         <div style={{ marginTop: "12px", background: "#121C12", borderRadius: "14px", padding: "14px", border: "1px solid #1E2F1E", textAlign: "center" }}>
           <div style={{ fontSize: "22px", fontWeight: "900", color: "white" }}>🇳🇬 Try Naija Pidgin FREE</div>
           <div style={{ fontSize: "11px", color: "#9E9E9E", marginTop: "4px" }}>Type English → See Pidgin → Hear Voice</div>
-          <div style={{ display: "inline-block", marginTop: "8px", background: "#FFD700", color: "black", fontSize: "10px", fontWeight: "900", padding: "5px 10px", borderRadius: "20px" }}>✨ UPGRADED VOICE - MUST PLAY NOW</div>
+          <div style={{ display: "inline-block", marginTop: "8px", background: "#FFD700", color: "black", fontSize: "10px", fontWeight: "900", padding: "5px 10px", borderRadius: "20px" }}>✨ FIXED VOICE - NOW TALK CORRECT PIDGIN</div>
         </div>
 
         <div style={{ marginTop: "14px" }}>
@@ -167,8 +171,8 @@ export default function MarketplaceDemo() {
         </a>
 
         <div style={{ marginTop: "16px" }}>
-          <div style={{ fontSize: "15px", fontWeight: "900", color: "white" }}>🔥 Tap To Test — Upgraded Voice</div>
-          <div style={{ fontSize: "10px", color: "#888", marginTop: "2px" }}>Free demo • No login • Voice must play</div>
+          <div style={{ fontSize: "15px", fontWeight: "900", color: "white" }}>🔥 Tap To Test — Fixed Voice</div>
+          <div style={{ fontSize: "10px", color: "#888", marginTop: "2px" }}>Free demo • No login • Voice must play correct</div>
           {DEMO_TRANSLATIONS.map((item, index) => (
             <div key={index} style={{ background: "#121C12", border: "1px solid #1E2F1E", borderRadius: "12px", padding: "12px", marginTop: "8px" }}>
               <div style={{ fontSize: "12px", fontWeight: "800", color: "white" }}>English: {item.en}</div>
@@ -183,12 +187,6 @@ export default function MarketplaceDemo() {
         <Link href="/marketplace" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "16px", background: "white", color: "#000", padding: "14px", borderRadius: "12px", fontSize: "13px", fontWeight: "900", textDecoration: "none" }}>
           Go to Full Marketplace → Buy Credits
         </Link>
-
-        <div style={{ textAlign: "center", fontSize: "9px", color: "#555", marginTop: "10px", lineHeight: "1.5" }}>
-          Upgraded voice dey here now — sound must play.
-          <br />
-          Full real Naija voice dey inside Main Marketplace.
-        </div>
       </div>
     </div>
   );
