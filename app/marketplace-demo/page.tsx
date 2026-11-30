@@ -6,39 +6,24 @@ import Link from "next/link";
 const WHATSAPP_COMMUNITY_LINK =
   "https://chat.whatsapp.com/DM0KpQtO6MhAmrbnTFZ0Kj?s=cl&p=a&mlu=4&ilr=4&iam=2";
 
+// ONLY 12 CONFIRMED VOICES - Matches your WA files 100%
+// WA0038, WA0039, WA0040, WA0042, WA0043, WA0044 go enter here once you tell me wetin dem talk
 const DEMO_TRANSLATIONS = [
-  { en: "How much is the delivery?", pidgin: "How much be delivery?" },
-  { en: "How much is this?", pidgin: "How much be this?" },
-  { en: "I want to buy", pidgin: "I wan buy" },
-  { en: "I have sent the money", pidgin: "I don send the money" },
+  { en: "How much is the delivery?", pidgin: "How much be delivery?" }, // WA0024
+  { en: "How much is this?", pidgin: "How much be this?" }, // WA0025
+  { en: "I want to buy", pidgin: "I wan buy" }, // WA0027
+  { en: "I have sent the money", pidgin: "I don send the money" }, // WA0028
   {
     en: "Can you deliver to Port Harcourt?",
     pidgin: "You fit deliver to Port Harcourt?",
-  },
-  { en: "Good morning", pidgin: "Good morning, how you dey?" },
-  { en: "Thank you very much", pidgin: "Thank you well well" },
-  { en: "Where is my order?", pidgin: "Where my order dey?" },
-  {
-    en: "Please bring it tomorrow",
-    pidgin: "Abeg carry am come tomorrow",
-  },
-  { en: "This is too expensive", pidgin: "This one too cost" },
-  {
-    en: "Can you reduce the price?",
-    pidgin: "You fit reduce price small?",
-  },
-  { en: "I have received it", pidgin: "I don collect am" },
-  { en: "I will call you later", pidgin: "I go call you later" },
-  { en: "I don't understand", pidgin: "I no understand" },
-  { en: "Please speak slowly", pidgin: "Abeg dey talk small small" },
-  { en: "I like this one", pidgin: "I like this one well well" },
-  { en: "I will pay cash", pidgin: "I go pay cash" },
-  {
-    en: "Send me your account number",
-    pidgin: "Send me your account number",
-  },
-  { en: "Don't worry", pidgin: "No worry" },
-  { en: "Let us do business", pidgin: "Make we do business" },
+  }, // WA0029
+  { en: "Good morning", pidgin: "Good morning, how you dey?" }, // WA0030
+  { en: "Thank you very much", pidgin: "Thank you well well" }, // WA0031
+  { en: "What is the price?", pidgin: "Wetin be the price?" }, // WA0032 - FIXED
+  { en: "Please reduce it a little", pidgin: "Abeg reduce am small" }, // WA0033 - FIXED
+  { en: "Is it still available?", pidgin: "E still dey available?" }, // WA0034 - FIXED
+  { en: "I will send it right now", pidgin: "I go send am now now" }, // WA0036 - FIXED
+  { en: "My phone number is", pidgin: "[phone number removed]" }, // WA0037 - PHONE REMOVED
 ];
 
 type Translation = {
