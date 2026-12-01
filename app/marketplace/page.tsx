@@ -57,6 +57,7 @@ const PACKAGES = [
 export default function Marketplace() {
   const router = useRouter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // FIX: One ref for test audio element - no more new Audio() + <audio> double play
   const testAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [user, setUser] = useState<any>(null);
@@ -98,7 +99,9 @@ export default function Marketplace() {
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
 
+  // ===== FIX: STOP ALL AUDIO - ECHO KILLER =====
   function stopAllAudio() {
+    // Stop every <audio> tag for page
     document.querySelectorAll("audio").forEach((a) => {
       a.pause();
       a.currentTime = 0;
@@ -156,26 +159,12 @@ export default function Marketplace() {
       if (voiceData && voiceData.length > 0) {
         setVoices(voiceData as Voice[]);
       } else {
-        // ✅ FIXED - YOUR REAL WA VOICES - NO MORE FAKE /samples/ FILES
         setVoices([
-          { id: "WA0024", name: "How much be delivery?", accent: "Naija - Market", sample_url: "/voices/WA0024.opus" },
-          { id: "WA0025", name: "How much be this?", accent: "Naija - Market", sample_url: "/voices/WA0025.opus" },
-          { id: "WA0027", name: "I wan buy", accent: "Naija - Market", sample_url: "/voices/WA0027.opus" },
-          { id: "WA0028", name: "I don send the money", accent: "Naija - Market", sample_url: "/voices/WA0028.opus" },
-          { id: "WA0029", name: "You fit deliver to PH?", accent: "Naija - Market", sample_url: "/voices/WA0029.opus" },
-          { id: "WA0030", name: "Good morning, how you dey?", accent: "Naija - Greeting", sample_url: "/voices/WA0030.opus" },
-          { id: "WA0031", name: "Thank you well well", accent: "Naija - Greeting", sample_url: "/voices/WA0031.opus" },
-          { id: "WA0032", name: "Wetin be the price?", accent: "Naija - Market", sample_url: "/voices/WA0032.opus" },
-          { id: "WA0033", name: "Abeg reduce am small", accent: "Naija - Market", sample_url: "/voices/WA0033.opus" },
-          { id: "WA0034", name: "E still dey available?", accent: "Naija - Market", sample_url: "/voices/WA0034.opus" },
-          { id: "WA0036", name: "I go send am now now", accent: "Naija - Market", sample_url: "/voices/WA0036.opus" },
-          { id: "WA0037", name: "WA0037", accent: "Naija", sample_url: "/voices/WA0037.opus" },
-          { id: "WA0038", name: "WA0038", accent: "Naija", sample_url: "/voices/WA0038.opus" },
-          { id: "WA0039", name: "WA0039", accent: "Naija", sample_url: "/voices/WA0039.opus" },
-          { id: "WA0040", name: "WA0040", accent: "Naija", sample_url: "/voices/WA0040.opus" },
-          { id: "WA0042", name: "WA0042", accent: "Naija", sample_url: "/voices/WA0042.opus" },
-          { id: "WA0043", name: "WA0043", accent: "Naija", sample_url: "/voices/WA0043.opus" },
-          { id: "WA0044", name: "WA0044", accent: "Naija", sample_url: "/voices/WA0044.opus" },
+          { id: "warri-babe", name: "Warri Babe", accent: "Sweet - Warri", sample_url: "/samples/warri-babe.mp3" },
+          { id: "abuja-female", name: "Abuja Female", accent: "Warm - Professional", sample_url: "/samples/abuja-female.mp3" },
+          { id: "pidgin-narrator", name: "Pidgin Narrator", accent: "Story - Expressive", sample_url: "/samples/pidgin-narrator.mp3" },
+          { id: "delta-warri", name: "Delta Warri", accent: "Rugged - Local", sample_url: "/samples/delta-warri.mp3" },
+          { id: "yoruba-mix", name: "Yoruba Mix", accent: "Hybrid - Bilingual", sample_url: "/samples/yoruba-mix.mp3" },
         ]);
       }
       if (currentUser) {
@@ -366,8 +355,9 @@ export default function Marketplace() {
     }
   }
 
+  // ===== FIXED TEST - NO DOUBLE AUDIO =====
   async function testCustomerV1() {
-    if (testLoading) return;
+    if (testLoading) return; // FIX: No double click = No double call
     setTestError("");
     setTestMessage("");
     const cleanKey = testApiKey.trim();
@@ -375,10 +365,13 @@ export default function Marketplace() {
     if (!cleanKey) { setTestError("Paste your API key first."); return; }
     if (cleanText.length < 3) { setTestError("Enter at least 3 characters to test."); return; }
     if (cleanText.length > 5000) { setTestError("Text cannot exceed 5,000 characters."); return; }
+
+    // FIX: Stop preview audio before test starts
     stopAllAudio();
     if (testAudio) URL.revokeObjectURL(testAudio);
     setTestAudio("");
     setTestLoading(true);
+
     try {
       const res = await fetch("/api/v1/speak", {
         method: "POST",
@@ -407,6 +400,8 @@ export default function Marketplace() {
       } else {
         setTestMessage(`✅ ${data.voice?.name || "Voice"} generated successfully.`);
       }
+      // FIX: DO NOT do new Audio().play() here - the <audio> below will play it once
+      // Play via the single audio element after render
       setTimeout(() => {
         if (testAudioRef.current) {
           testAudioRef.current.play().catch(() => {});
@@ -429,9 +424,10 @@ export default function Marketplace() {
     showToast("Signed out successfully.");
   }
 
-  // ===== PREVIEW - SAME AS YOUR ORIGINAL CODE - TAP = PLAY FILE, NO LOGIN, NO API =====
+  // ===== FIXED PREVIEW - STOP TEST AUDIO FIRST =====
   const playSample = async (voice: Voice) => {
     try {
+      // FIX: Stop test audio before preview
       if (testAudioRef.current) {
         testAudioRef.current.pause();
         testAudioRef.current.currentTime = 0;
@@ -449,7 +445,7 @@ export default function Marketplace() {
       audio.onended = () => { setPlayingId(null); audioRef.current = null; };
       audio.onerror = () => {
         setPlayingId(null); audioRef.current = null;
-        showToast("Voice file no see. Check the sample file in /public/voices/.", "error");
+        showToast("Voice file no see. Check the sample file in /public/samples/.", "error");
       };
       await audio.play();
     } catch (error) {
@@ -460,7 +456,7 @@ export default function Marketplace() {
 
   return (
     <div style={{ background: "#080C08", minHeight: "100vh", width: "100%", padding: "8px" }}>
-      <style>{`  * { box-sizing: border-box; }   body { margin: 0; }   button:active { transform: scale(0.97); }   .voice-scroll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }   @media (max-width: 380px) {   .voice-scroll { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }   .voice-scroll::-webkit-scrollbar { display: none; }   .voice-card { min-width: 110px; flex-shrink: 0; }   }  `}</style>
+      <style>{`  * { box-sizing: border-box; }   body { margin: 0; }   button:active { transform: scale(0.97); }   .voice-scroll { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }   @media (max-width: 380px) {   .voice-scroll { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }   .voice-scroll::-webkit-scrollbar { display: none; }   .voice-card { min-width: 88px; flex-shrink: 0; }   }  `}</style>
 
       {toast && (
         <div style={{ position: "fixed", top: "20px", left: "50%", transform: "translateX(-50%)", background: toastType === "error" ? "#FF5252" : "#00E676", color: toastType === "error" ? "white" : "black", padding: "10px 18px", borderRadius: "20px", fontSize: "11px", fontWeight: "900", zIndex: 200, maxWidth: "90%", textAlign: "center", boxShadow: "0 10px 30px rgba(0,0,0,.35)" }}>
@@ -556,9 +552,9 @@ export default function Marketplace() {
 
         <div style={{ marginTop: "14px" }}>
           <div style={{ fontSize: "13px", fontWeight: "800", color: "white" }}>Preview Voices – Tap to Listen</div>
-          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Preview no dey deduct • No login needed</div>
+          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Preview no dey deduct</div>
           <div className="voice-scroll" style={{ marginTop: "10px" }}>
-            {voices.slice(0, 18).map((v: Voice) => (
+            {voices.slice(0, 5).map((v: Voice) => (
               <div key={v.id} onClick={() => playSample(v)} className="voice-card" style={{ background: playingId === v.id ? "#1A2F1A" : "#121C12", border: playingId === v.id ? "1px solid #00E676" : "1px solid #1E2F1E", borderRadius: "12px", padding: "10px 6px", textAlign: "center", cursor: "pointer" }}>
                 <div style={{ width: "38px", height: "38px", background: playingId === v.id ? "#FF5252" : "#00E676", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", fontSize: "14px", color: "#000", fontWeight: "900" }}>{playingId === v.id ? "■" : "▶"}</div>
                 <div style={{ fontSize: "10px", fontWeight: "800", color: "white", marginTop: "7px", lineHeight: "1.1" }}>{v.name}</div>
@@ -672,6 +668,4 @@ export default function Marketplace() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
+    </
