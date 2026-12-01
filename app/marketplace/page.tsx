@@ -57,7 +57,6 @@ const PACKAGES = [
 export default function Marketplace() {
   const router = useRouter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // FIX: One ref for test audio element - no more new Audio() + <audio> double play
   const testAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [user, setUser] = useState<any>(null);
@@ -99,9 +98,7 @@ export default function Marketplace() {
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
 
-  // ===== FIX: STOP ALL AUDIO - ECHO KILLER =====
   function stopAllAudio() {
-    // Stop every <audio> tag for page
     document.querySelectorAll("audio").forEach((a) => {
       a.pause();
       a.currentTime = 0;
@@ -157,14 +154,21 @@ export default function Marketplace() {
         .eq("active", true)
         .limit(10);
       if (voiceData && voiceData.length > 0) {
-        setVoices(voiceData as Voice[]);
+        // FIX: Filter out voices with empty sample_url, use only real working voices
+        const valid = (voiceData as Voice[]).filter((v) => v.sample_url);
+        if (valid.length > 0) {
+          setVoices(valid);
+        } else {
+          setVoices([
+            { id: "warri-boy", name: "Warri Boy", accent: "Nigerian Male", sample_url: "" },
+            { id: "main-naija-pidgin-male-new", name: "Main Naija Pidgin Male", accent: "Studio Voice", sample_url: "" },
+          ]);
+        }
       } else {
+        // ✅ FIXED: Copy the working Test Console voices - no fake mp3 files
         setVoices([
-          { id: "warri-babe", name: "Warri Babe", accent: "Sweet - Warri", sample_url: "/samples/warri-babe.mp3" },
-          { id: "abuja-female", name: "Abuja Female", accent: "Warm - Professional", sample_url: "/samples/abuja-female.mp3" },
-          { id: "pidgin-narrator", name: "Pidgin Narrator", accent: "Story - Expressive", sample_url: "/samples/pidgin-narrator.mp3" },
-          { id: "delta-warri", name: "Delta Warri", accent: "Rugged - Local", sample_url: "/samples/delta-warri.mp3" },
-          { id: "yoruba-mix", name: "Yoruba Mix", accent: "Hybrid - Bilingual", sample_url: "/samples/yoruba-mix.mp3" },
+          { id: "warri-boy", name: "Warri Boy", accent: "Nigerian Male", sample_url: "" },
+          { id: "main-naija-pidgin-male-new", name: "Main Naija Pidgin Male", accent: "Studio Voice", sample_url: "" },
         ]);
       }
       if (currentUser) {
@@ -355,9 +359,8 @@ export default function Marketplace() {
     }
   }
 
-  // ===== FIXED TEST - NO DOUBLE AUDIO =====
   async function testCustomerV1() {
-    if (testLoading) return; // FIX: No double click = No double call
+    if (testLoading) return;
     setTestError("");
     setTestMessage("");
     const cleanKey = testApiKey.trim();
@@ -366,7 +369,6 @@ export default function Marketplace() {
     if (cleanText.length < 3) { setTestError("Enter at least 3 characters to test."); return; }
     if (cleanText.length > 5000) { setTestError("Text cannot exceed 5,000 characters."); return; }
 
-    // FIX: Stop preview audio before test starts
     stopAllAudio();
     if (testAudio) URL.revokeObjectURL(testAudio);
     setTestAudio("");
@@ -400,8 +402,6 @@ export default function Marketplace() {
       } else {
         setTestMessage(`✅ ${data.voice?.name || "Voice"} generated successfully.`);
       }
-      // FIX: DO NOT do new Audio().play() here - the <audio> below will play it once
-      // Play via the single audio element after render
       setTimeout(() => {
         if (testAudioRef.current) {
           testAudioRef.current.play().catch(() => {});
@@ -424,39 +424,73 @@ export default function Marketplace() {
     showToast("Signed out successfully.");
   }
 
-  // ===== FIXED PREVIEW - STOP TEST AUDIO FIRST =====
+  // ✅ FIXED PREVIEW - COPY THE WORKING TEST VOICE, NO MORE EMPTY MP3
   const playSample = async (voice: Voice) => {
     try {
-      // FIX: Stop test audio before preview
-      if (testAudioRef.current) {
-        testAudioRef.current.pause();
-        testAudioRef.current.currentTime = 0;
-      }
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        audioRef.current = null;
-      }
+      stopAllAudio();
       if (playingId === voice.id) { setPlayingId(null); return; }
-      if (!voice.sample_url) { showToast("Voice file never dey yet.", "error"); return; }
-      const audio = new Audio(voice.sample_url);
-      audioRef.current = audio;
+
+      // 1. If real mp3 file dey, play am
+      if (voice.sample_url) {
+        const audio = new Audio(voice.sample_url);
+        audioRef.current = audio;
+        setPlayingId(voice.id);
+        audio.onended = () => { setPlayingId(null); audioRef.current = null; };
+        audio.onerror = () => {
+          setPlayingId(null); audioRef.current = null;
+          showToast("Voice file no see. Check the sample file in /public/samples/.", "error");
+        };
+        await audio.play();
+        return;
+      }
+
+      // 2. If no mp3, generate with same API as Test Console
+      const cleanKey = (testApiKey || realKey || "").trim();
+      if (!cleanKey) {
+        showToast("Login & claim Free Credits first to hear preview.", "error");
+        openLogin("login");
+        return;
+      }
+
       setPlayingId(voice.id);
-      audio.onended = () => { setPlayingId(null); audioRef.current = null; };
-      audio.onerror = () => {
-        setPlayingId(null); audioRef.current = null;
-        showToast("Voice file no see. Check the sample file in /public/samples/.", "error");
-      };
+      showToast("🎙️ Generating preview voice...");
+
+      const previewText = voice.id === "main-naija-pidgin-male-new"
+        ? "My people, welcome to Main Naija Pidgin. Na here we dey talk true Pidgin."
+        : "How far my people, na Warri Boy be this. We dey talk Pidgin as e be.";
+
+      const res = await fetch("/api/v1/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": cleanKey },
+        body: JSON.stringify({ text: previewText, voice: voice.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.audio_base64) {
+        setPlayingId(null);
+        showToast(data.error || "Preview failed.", "error");
+        return;
+      }
+
+      const byteCharacters = atob(data.audio_base64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) byteNumbers[i] = byteCharacters.charCodeAt(i);
+      const blob = new Blob([new Uint8Array(byteNumbers)], { type: data.audio_mime || "audio/mpeg" });
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => { setPlayingId(null); URL.revokeObjectURL(url); };
+      audio.onerror = () => { setPlayingId(null); URL.revokeObjectURL(url); };
       await audio.play();
+
     } catch (error) {
-      console.error("Audio error:", error);
+      console.error("Preview error:", error);
       setPlayingId(null);
     }
   };
 
   return (
     <div style={{ background: "#080C08", minHeight: "100vh", width: "100%", padding: "8px" }}>
-      <style>{`  * { box-sizing: border-box; }   body { margin: 0; }   button:active { transform: scale(0.97); }   .voice-scroll { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }   @media (max-width: 380px) {   .voice-scroll { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }   .voice-scroll::-webkit-scrollbar { display: none; }   .voice-card { min-width: 88px; flex-shrink: 0; }   }  `}</style>
+      <style>{`  * { box-sizing: border-box; }   body { margin: 0; }   button:active { transform: scale(0.97); }   .voice-scroll { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }   @media (max-width: 380px) {   .voice-scroll { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }   .voice-scroll::-webkit-scrollbar { display: none; }   .voice-card { min-width: 120px; flex-shrink: 0; }   }  `}</style>
 
       {toast && (
         <div style={{ position: "fixed", top: "20px", left: "50%", transform: "translateX(-50%)", background: toastType === "error" ? "#FF5252" : "#00E676", color: toastType === "error" ? "white" : "black", padding: "10px 18px", borderRadius: "20px", fontSize: "11px", fontWeight: "900", zIndex: 200, maxWidth: "90%", textAlign: "center", boxShadow: "0 10px 30px rgba(0,0,0,.35)" }}>
@@ -552,9 +586,9 @@ export default function Marketplace() {
 
         <div style={{ marginTop: "14px" }}>
           <div style={{ fontSize: "13px", fontWeight: "800", color: "white" }}>Preview Voices – Tap to Listen</div>
-          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Preview no dey deduct</div>
+          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Tap to hear real voice</div>
           <div className="voice-scroll" style={{ marginTop: "10px" }}>
-            {voices.slice(0, 5).map((v: Voice) => (
+            {voices.slice(0, 2).map((v: Voice) => (
               <div key={v.id} onClick={() => playSample(v)} className="voice-card" style={{ background: playingId === v.id ? "#1A2F1A" : "#121C12", border: playingId === v.id ? "1px solid #00E676" : "1px solid #1E2F1E", borderRadius: "12px", padding: "10px 6px", textAlign: "center", cursor: "pointer" }}>
                 <div style={{ width: "38px", height: "38px", background: playingId === v.id ? "#FF5252" : "#00E676", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto", fontSize: "14px", color: "#000", fontWeight: "900" }}>{playingId === v.id ? "■" : "▶"}</div>
                 <div style={{ fontSize: "10px", fontWeight: "800", color: "white", marginTop: "7px", lineHeight: "1.1" }}>{v.name}</div>
