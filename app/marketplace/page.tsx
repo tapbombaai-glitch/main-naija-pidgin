@@ -57,6 +57,7 @@ const PACKAGES = [
 export default function Marketplace() {
   const router = useRouter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // FIX: One ref for test audio element - no more new Audio() + <audio> double play
   const testAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [user, setUser] = useState<any>(null);
@@ -98,7 +99,9 @@ export default function Marketplace() {
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
 
+  // ===== FIX: STOP ALL AUDIO - ECHO KILLER =====
   function stopAllAudio() {
+    // Stop every <audio> tag for page
     document.querySelectorAll("audio").forEach((a) => {
       a.pause();
       a.currentTime = 0;
@@ -156,7 +159,6 @@ export default function Marketplace() {
       if (voiceData && voiceData.length > 0) {
         setVoices(voiceData as Voice[]);
       } else {
-        // ✅ RETURNED BACK - ORIGINAL FREE PREVIEW VOICES - NO LOGIN NEEDED
         setVoices([
           { id: "warri-babe", name: "Warri Babe", accent: "Sweet - Warri", sample_url: "/samples/warri-babe.mp3" },
           { id: "abuja-female", name: "Abuja Female", accent: "Warm - Professional", sample_url: "/samples/abuja-female.mp3" },
@@ -353,8 +355,9 @@ export default function Marketplace() {
     }
   }
 
+  // ===== FIXED TEST - NO DOUBLE AUDIO =====
   async function testCustomerV1() {
-    if (testLoading) return;
+    if (testLoading) return; // FIX: No double click = No double call
     setTestError("");
     setTestMessage("");
     const cleanKey = testApiKey.trim();
@@ -363,6 +366,7 @@ export default function Marketplace() {
     if (cleanText.length < 3) { setTestError("Enter at least 3 characters to test."); return; }
     if (cleanText.length > 5000) { setTestError("Text cannot exceed 5,000 characters."); return; }
 
+    // FIX: Stop preview audio before test starts
     stopAllAudio();
     if (testAudio) URL.revokeObjectURL(testAudio);
     setTestAudio("");
@@ -396,6 +400,8 @@ export default function Marketplace() {
       } else {
         setTestMessage(`✅ ${data.voice?.name || "Voice"} generated successfully.`);
       }
+      // FIX: DO NOT do new Audio().play() here - the <audio> below will play it once
+      // Play via the single audio element after render
       setTimeout(() => {
         if (testAudioRef.current) {
           testAudioRef.current.play().catch(() => {});
@@ -418,10 +424,10 @@ export default function Marketplace() {
     showToast("Signed out successfully.");
   }
 
-  // ✅ RETURNED BACK - ORIGINAL FREE PREVIEW - TAP = PLAY, NO LOGIN, NO API KEY
+  // ===== FIXED PREVIEW - STOP TEST AUDIO FIRST =====
   const playSample = async (voice: Voice) => {
     try {
-      // Stop test audio first
+      // FIX: Stop test audio before preview
       if (testAudioRef.current) {
         testAudioRef.current.pause();
         testAudioRef.current.currentTime = 0;
@@ -546,7 +552,7 @@ export default function Marketplace() {
 
         <div style={{ marginTop: "14px" }}>
           <div style={{ fontSize: "13px", fontWeight: "800", color: "white" }}>Preview Voices – Tap to Listen</div>
-          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Preview no dey deduct • No login needed</div>
+          <div style={{ fontSize: "10px", color: "#00E676", marginTop: "2px" }}>100% Naija accent • Preview no dey deduct</div>
           <div className="voice-scroll" style={{ marginTop: "10px" }}>
             {voices.slice(0, 5).map((v: Voice) => (
               <div key={v.id} onClick={() => playSample(v)} className="voice-card" style={{ background: playingId === v.id ? "#1A2F1A" : "#121C12", border: playingId === v.id ? "1px solid #00E676" : "1px solid #1E2F1E", borderRadius: "12px", padding: "10px 6px", textAlign: "center", cursor: "pointer" }}>
