@@ -57,7 +57,6 @@ const PACKAGES = [
 export default function Marketplace() {
   const router = useRouter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // FIX: One ref for test audio element - no more new Audio() + <audio> double play
   const testAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [user, setUser] = useState<any>(null);
@@ -99,9 +98,7 @@ export default function Marketplace() {
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
 
-  // ===== FIX: STOP ALL AUDIO - ECHO KILLER =====
   function stopAllAudio() {
-    // Stop every <audio> tag for page
     document.querySelectorAll("audio").forEach((a) => {
       a.pause();
       a.currentTime = 0;
@@ -355,9 +352,8 @@ export default function Marketplace() {
     }
   }
 
-  // ===== FIXED TEST - NO DOUBLE AUDIO =====
   async function testCustomerV1() {
-    if (testLoading) return; // FIX: No double click = No double call
+    if (testLoading) return;
     setTestError("");
     setTestMessage("");
     const cleanKey = testApiKey.trim();
@@ -366,7 +362,6 @@ export default function Marketplace() {
     if (cleanText.length < 3) { setTestError("Enter at least 3 characters to test."); return; }
     if (cleanText.length > 5000) { setTestError("Text cannot exceed 5,000 characters."); return; }
 
-    // FIX: Stop preview audio before test starts
     stopAllAudio();
     if (testAudio) URL.revokeObjectURL(testAudio);
     setTestAudio("");
@@ -400,8 +395,6 @@ export default function Marketplace() {
       } else {
         setTestMessage(`✅ ${data.voice?.name || "Voice"} generated successfully.`);
       }
-      // FIX: DO NOT do new Audio().play() here - the <audio> below will play it once
-      // Play via the single audio element after render
       setTimeout(() => {
         if (testAudioRef.current) {
           testAudioRef.current.play().catch(() => {});
@@ -424,33 +417,84 @@ export default function Marketplace() {
     showToast("Signed out successfully.");
   }
 
-  // ===== FIXED PREVIEW - STOP TEST AUDIO FIRST =====
+  // ===== FREE MARKETPLACE VOICE PREVIEW =====
   const playSample = async (voice: Voice) => {
+    if (testLoading) {
+      showToast("Voice dey generate already. Please wait.", "error");
+      return;
+    }
     try {
-      // FIX: Stop test audio before preview
-      if (testAudioRef.current) {
-        testAudioRef.current.pause();
-        testAudioRef.current.currentTime = 0;
+      if (playingId === voice.id) {
+        stopAllAudio();
+        return;
       }
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        audioRef.current = null;
-      }
-      if (playingId === voice.id) { setPlayingId(null); return; }
-      if (!voice.sample_url) { showToast("Voice file never dey yet.", "error"); return; }
-      const audio = new Audio(voice.sample_url);
-      audioRef.current = audio;
+      stopAllAudio();
       setPlayingId(voice.id);
-      audio.onended = () => { setPlayingId(null); audioRef.current = null; };
+      setTestError("");
+      setTestMessage("");
+      if (!user) {
+        setPlayingId(null);
+        openLogin("login");
+        showToast("🔐 Login first to preview the voice.", "error");
+        return;
+      }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setPlayingId(null);
+        openLogin("login");
+        showToast("Your login session expired. Please login again.", "error");
+        return;
+      }
+      // IMPORTANT: FREE preview endpoint. NOT /api/v1/speak. NO API key. NO credit deduct.
+      const res = await fetch("/api/v1/preview", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ voice: voice.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setPlayingId(null);
+        showToast(data.error || "Voice preview failed. Please try again.", "error");
+        return;
+      }
+      if (!data.audio_base64) {
+        setPlayingId(null);
+        showToast("This voice returned no preview audio.", "error");
+        return;
+      }
+      const byteCharacters = atob(data.audio_base64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: data.audio_mime || "audio/mpeg" });
+      const audioUrl = URL.createObjectURL(blob);
+      if (testAudio) {
+        URL.revokeObjectURL(testAudio);
+      }
+      setTestAudio(audioUrl);
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => {
+        setPlayingId(null);
+        audioRef.current = null;
+        URL.revokeObjectURL(audioUrl);
+      };
       audio.onerror = () => {
-        setPlayingId(null); audioRef.current = null;
-        showToast("Voice file no see. Check the sample file in /public/samples/.", "error");
+        setPlayingId(null);
+        audioRef.current = null;
+        showToast("Audio could not play.", "error");
+        URL.revokeObjectURL(audioUrl);
       };
       await audio.play();
     } catch (error) {
-      console.error("Audio error:", error);
+      console.error("Free voice preview error:", error);
       setPlayingId(null);
+      showToast("Connection failed while generating the voice preview.", "error");
     }
   };
 
@@ -669,3 +713,5 @@ export default function Marketplace() {
         </div>
       )}
     </>
+  );
+}
