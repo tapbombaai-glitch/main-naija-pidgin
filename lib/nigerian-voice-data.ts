@@ -189,6 +189,7 @@ export function getTodayNigerianVoice(
  * Check whether a recording is EXACTLY 60 seconds.
  *
  * Call this from the Worker Page before allowing submission.
+ * Returns true ONLY when duration is exactly 60 seconds.
  */
 export function isNigerianVoiceRecordingLongEnough(
   durationSeconds: number
@@ -196,4 +197,12 @@ export function isNigerianVoiceRecordingLongEnough(
   return durationSeconds === NIGERIAN_VOICE_MIN_DURATION;
 }
 
-This version makes the helper return true only when the supplied duration is exactly 60 seconds. No other dataset content was changed.
+/**
+ * Short alias for Exactly-60 check.
+ * Same logic: true only when duration is exactly 60.
+ */
+export function isExactlySixtySeconds(
+  durationSeconds: number
+): boolean {
+  return durationSeconds === NIGERIAN_VOICE_MIN_DURATION;
+}
