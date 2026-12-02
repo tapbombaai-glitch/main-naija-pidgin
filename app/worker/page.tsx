@@ -18,6 +18,8 @@ const CAMPAIGN_START_MS = new Date(CAMPAIGN_START_ISO).getTime();
 const NIGERIAN_VOICE_DAILY_LIMIT = 10;
 const MIN_WITHDRAWAL = 1000;
 const PLATFORM_FEE_RATE = 0.30;
+// NIGERIAN ENGLISH ONLY: Exactly 60 seconds
+const NIGERIAN_VOICE_TARGET_SECONDS = 60;
 
 export type RecordingDataset = "pidgin" | "nigerian_english";
 const DATASET_PIDGIN: RecordingDataset = "pidgin";
@@ -72,7 +74,6 @@ export default function WorkersPage() {
   const [remoteSentences, setRemoteSentences] = useState<string[] | null>(null);
   const [frozenSentence, setFrozenSentence] = useState<string | null>(null);
   const frozenSentenceRef = useRef<string | null>(null);
-  // FIX: Prevent auto-refresh from overwriting bank form while worker is typing
   const isEditingBankRef = useRef(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -90,8 +91,8 @@ export default function WorkersPage() {
   const currentNigerianVoice = nigerianVoiceParagraphs[nigerianVoiceIndex % nigerianVoiceParagraphs.length] || todayNigerianVoice;
   const isTooShort = isPidginMode && timer > 0 && timer < 60;
   const isPass = isPidginMode && timer >= 60;
-  const isVoiceTooShort = isNigerianVoiceMode && timer > 0 && timer < NIGERIAN_VOICE_MIN_DURATION;
-  const isVoicePass = isNigerianVoiceMode && isNigerianVoiceRecordingLongEnough(timer);
+  const isVoiceTooShort = isNigerianVoiceMode && timer > 0 && timer < 60;
+  const isVoicePass = isNigerianVoiceMode && timer === 60;
   const [balance, setBalance] = useState({ amount: 0, count: 0 });
   const [todayEarn, setTodayEarn] = useState({ amount: 0, count: 0 });
   const [dailyHistory, setDailyHistory] = useState<{ date: string; count: number; amount: number }[]>([]);
@@ -115,7 +116,6 @@ export default function WorkersPage() {
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 3000); };
 
   const loadBankFromSupabase = async (wid: string) => {
-    // FIX: Do not overwrite bank form while worker is typing/editing
     if (isEditingBankRef.current) return;
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -446,9 +446,23 @@ export default function WorkersPage() {
           if (timerRef.current) clearInterval(timerRef.current);
           if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); stopTimeoutRef.current = null; }
           const blob = new Blob(audioChunksRef.current, { type: "audio/webm" }); setAudioURL(URL.createObjectURL(blob)); stream.getTracks().forEach(t => t.stop());
+          setTimer(60);
         };
         mr.start(); setIsRecording(true); setAudioURL(null); setTimer(0); setNoiseScore(0); setNoiseWarning("");
-        timerRef.current = setInterval(() => setTimer((p: number) => p + 1), 1000);
+        // NIGERIAN ENGLISH ONLY: Real elapsed timer — no drift, always hits exactly 60
+        const startTime = Date.now();
+        timerRef.current = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - startTime) / 1000);
+          setTimer(Math.min(elapsed, 60));
+        }, 250);
+        // NIGERIAN ENGLISH ONLY: Auto-stop at exactly 60s
+        if (stopTimeoutRef.current) clearTimeout(stopTimeoutRef.current);
+        stopTimeoutRef.current = setTimeout(() => {
+          if (mediaRecorderRef.current?.state === "recording") {
+            mediaRecorderRef.current.stop();
+            setIsRecording(false);
+          }
+        }, NIGERIAN_VOICE_TARGET_SECONDS * 1000);
       } catch { alert("Abeg allow microphone!"); }
       return;
     }
@@ -506,7 +520,11 @@ export default function WorkersPage() {
 
   const saveAndNext = async () => {
     if (isNigerianVoiceMode) {
-      if (!isNigerianVoiceRecordingLongEnough(timer)) { alert(`❌ FAIL! Your voice na ${timer} seconds only! E too short! For Nigerian English, you must reach 60 seconds.`); return; }
+      // NIGERIAN ENGLISH ONLY: Must be exactly 60 seconds
+      if (timer !== NIGERIAN_VOICE_TARGET_SECONDS) {
+        alert(`❌ FAIL! Your voice na ${timer} seconds. Nigerian English recording must be EXACTLY 60 seconds. Recorder go auto-stop at 60s. Record again.`);
+        return;
+      }
       if (nigerianVoiceToday >= NIGERIAN_VOICE_DAILY_LIMIT) return alert("You have completed your 10 Nigerian English recordings for today.");
       if (!audioURL) return alert("🎤 Record first!");
       if (savingRecording) return;
@@ -598,12 +616,12 @@ export default function WorkersPage() {
         </div>
         <div style={{ display: "flex", gap: "8px", marginTop: "14px" }}>
           <button type="button" onClick={() => { if (isRecording || audioURL || savingRecording) return alert("Please finish or discard your current recording first."); setRecordingMode(DATASET_PIDGIN); }} style={{ flex: 1, padding: "13px 0", borderRadius: "12px", fontSize: "12px", fontWeight: "900", border: !isNigerianVoiceMode ? "2px solid #00E676" : "1px solid #333", background: !isNigerianVoiceMode ? "#00E676" : "#171717", color: !isNigerianVoiceMode ? "black" : "#ccc", cursor: "pointer" }}>🇳🇬 PIDGIN<br /><span style={{ fontSize: "10px" }}>60-65 sec • ₦30</span></button>
-          <button type="button" onClick={() => { if (isRecording || audioURL || savingRecording) return alert("Please finish or discard your current recording first."); setRecordingMode(DATASET_NIGERIAN_ENGLISH); }} style={{ flex: 1, padding: "13px 0", borderRadius: "12px", fontSize: "12px", fontWeight: "900", border: isNigerianVoiceMode ? "2px solid #FACC15" : "1px solid #333", background: isNigerianVoiceMode ? "#FACC15" : "#171717", color: isNigerianVoiceMode ? "black" : "#ccc", cursor: "pointer" }}>🎙️ NIGERIAN ENGLISH<br /><span style={{ fontSize: "10px" }}>60+ sec • ₦30 • No max</span></button>
+          <button type="button" onClick={() => { if (isRecording || audioURL || savingRecording) return alert("Please finish or discard your current recording first."); setRecordingMode(DATASET_NIGERIAN_ENGLISH); }} style={{ flex: 1, padding: "13px 0", borderRadius: "12px", fontSize: "12px", fontWeight: "900", border: isNigerianVoiceMode ? "2px solid #FACC15" : "1px solid #333", background: isNigerianVoiceMode ? "#FACC15" : "#171717", color: isNigerianVoiceMode ? "black" : "#ccc", cursor: "pointer" }}>🎙️ NIGERIAN ENGLISH<br /><span style={{ fontSize: "10px" }}>Exactly 60 sec • ₦30 • 10/day</span></button>
         </div>
         <div style={{ background: "#111A11", border: "1px solid #1E2F1E", borderRadius: "12px", padding: "14px", marginTop: "12px" }}>
           <div style={{ fontSize: "11px", color: "#aaa", fontWeight: "900" }}>{isNigerianVoiceMode ? "🎙️ NIGERIAN ENGLISH PARAGRAPH" : `🇳🇬 PIDGIN SENTENCE ${currentSentenceIndex + 1}`}</div>
           <p style={{ fontSize: "15px", lineHeight: 1.7, marginTop: "8px" }}>{frozenSentence || currentText || "Loading..."}</p>
-          <div style={{ fontSize: "11px", color: "#FACC15", marginTop: "6px" }}>⚠️ Read am slow and clear. Must reach 01:00 (60 seconds) before SAVE go work. If you finish early, repeat am again until 01:00.</div>
+          <div style={{ fontSize: "11px", color: "#FACC15", marginTop: "6px" }}>{isNigerianVoiceMode ? "⚠️ NIGERIAN ENGLISH: Read the full paragraph slow. Recorder go auto-stop at EXACTLY 01:00. No stop am yourself." : "⚠️ Read am slow and clear. Must reach 01:00 (60 seconds) before SAVE go work. If you finish early, repeat am again until 01:00."}</div>
           <div style={{ fontSize: "22px", fontWeight: "900", marginTop: "10px" }}>{formatTime(timer)} {isTooShort && "❌ Too short"} {isPass && !isNigerianVoiceMode && "✅ Pass"} {isVoiceTooShort && "❌ Too short - need 60s"} {isVoicePass && "✅ Pass"}</div>
           {noiseWarning && <div style={{ color: "#FF6B6B", fontSize: "12px", marginTop: "8px" }}>{noiseWarning}</div>}
           <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
