@@ -6,12 +6,12 @@
  *
  * Recording language: Natural Nigerian English
  * Paragraph target: 120–150 words
- * Minimum recording duration: 60 seconds
+ * Recording duration: EXACTLY 60 seconds
  * Reward: ₦30 per approved recording
  *
  * IMPORTANT:
  * Actual recording duration must be checked by the Worker Page.
- * Word count alone does not prove that a recording is 60 seconds.
+ * Word count alone does not prove that a recording is exactly 60 seconds.
  */
 
 export type NigerianVoiceParagraph = {
@@ -186,12 +186,14 @@ export function getTodayNigerianVoice(
 }
 
 /**
- * Check whether a recording has reached the minimum duration.
+ * Check whether a recording is EXACTLY 60 seconds.
  *
  * Call this from the Worker Page before allowing submission.
  */
 export function isNigerianVoiceRecordingLongEnough(
   durationSeconds: number
 ): boolean {
-  return durationSeconds >= NIGERIAN_VOICE_MIN_DURATION;
+  return durationSeconds === NIGERIAN_VOICE_MIN_DURATION;
 }
+
+This version makes the helper return true only when the supplied duration is exactly 60 seconds. No other dataset content was changed.
