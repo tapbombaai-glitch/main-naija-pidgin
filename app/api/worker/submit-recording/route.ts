@@ -35,7 +35,8 @@ const NIGERIAN_ENGLISH_DAILY_LIMIT = 10;
 const PIDGIN_MIN_SECONDS = 60;
 const PIDGIN_MAX_SECONDS = 65;
 
-const NIGERIAN_ENGLISH_MIN_SECONDS = 60;
+// NIGERIAN ENGLISH ONLY: Exactly 60 seconds — no range
+const NIGERIAN_ENGLISH_TARGET_SECONDS = 60;
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
 
@@ -79,12 +80,6 @@ function normalizeLanguage(value: string) {
   return null;
 }
 
-/**
- * Get the beginning of the current Main Naija Pidgin
- * recording day.
- *
- * Recording day changes at 5:00 PM Lagos time.
- */
 function getLagosRecordingDayStart(): Date {
   const now = new Date();
 
@@ -107,10 +102,6 @@ function getLagosRecordingDayStart(): Date {
   let day = Number(getPart("day"));
   const hour = Number(getPart("hour"));
 
-  /*
-   * Before 5 PM Lagos, the recording day started at 5 PM
-   * on the previous Lagos calendar day.
-   */
   if (hour < 17) {
     const previousDay = new Date(
       Date.UTC(year, month - 1, day)
@@ -123,24 +114,11 @@ function getLagosRecordingDayStart(): Date {
     day = previousDay.getUTCDate();
   }
 
-  /*
-   * Lagos is UTC+1 and has no DST.
-   * 5:00 PM Lagos = 16:00 UTC.
-   */
   return new Date(
     Date.UTC(year, month - 1, day, 16, 0, 0, 0)
   );
 }
 
-/**
- * Read an EBML/WebM duration.
- *
- * The Worker Dashboard uses MediaRecorder and normally produces
- * WebM audio in supported browsers.
- *
- * This intentionally does not trust a duration supplied by the
- * browser form.
- */
 function readWebmDuration(buffer: Buffer): number | null {
   const EBML_ID = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
 
@@ -148,7 +126,7 @@ function readWebmDuration(buffer: Buffer): number | null {
     return null;
   }
 
-  let timecodeScale = 1_000_000; // Matroska default: nanoseconds
+  let timecodeScale = 1_000_000;
 
   let durationRaw: number | null = null;
 
@@ -218,11 +196,6 @@ function readWebmDuration(buffer: Buffer): number | null {
 
     while (offset + 2 <= end && offset + 2 <= buffer.length) {
       const idStart = offset;
-
-      /*
-       * EBML IDs are 1–4 bytes.
-       * We read the first byte to determine the length.
-       */
       const first = buffer[offset];
 
       let idMask = 0x80;
@@ -260,10 +233,6 @@ function readWebmDuration(buffer: Buffer): number | null {
 
       const size = sizeInfo.value;
 
-      /*
-       * Unknown-size EBML elements are represented by all 1s.
-       * We cannot safely scan those here.
-       */
       if (size > buffer.length || offset + size > end) {
         break;
       }
@@ -271,7 +240,6 @@ function readWebmDuration(buffer: Buffer): number | null {
       const dataStart = offset;
       const dataEnd = offset + size;
 
-      // TimecodeScale = 0x2AD7B1
       if (id === 0x2ad7b1) {
         const value = readUnsigned(dataStart, size);
 
@@ -280,7 +248,6 @@ function readWebmDuration(buffer: Buffer): number | null {
         }
       }
 
-      // Duration = 0x4489
       if (id === 0x4489) {
         const value = readFloat(dataStart, size);
 
@@ -293,10 +260,6 @@ function readWebmDuration(buffer: Buffer): number | null {
         }
       }
 
-      /*
-       * Segment = 0x18538067
-       * Info = 0x1549A966
-       */
       if (
         id === 0x18538067 ||
         id === 0x1549a966
@@ -314,11 +277,6 @@ function readWebmDuration(buffer: Buffer): number | null {
     }
   }
 
-  /*
-   * WebM Segment normally begins after the EBML header.
-   * Search the first few MB to avoid unnecessarily scanning
-   * huge files.
-   */
   const scanEnd = Math.min(buffer.length, 8 * 1024 * 1024);
 
   scan(0, scanEnd);
@@ -331,10 +289,6 @@ function readWebmDuration(buffer: Buffer): number | null {
     return null;
   }
 
-  /*
-   * Matroska Duration is expressed in TimecodeScale units.
-   * Default TimecodeScale = 1,000,000 ns.
-   */
   const seconds =
     (durationRaw * timecodeScale) / 1_000_000_000;
 
@@ -373,9 +327,6 @@ async function getAuthenticatedWorker(req: NextRequest) {
   const email =
     (user.email || "").trim().toLowerCase();
 
-  /*
-   * Chairman must never submit Worker recordings.
-   */
   if (email === CHAIRMAN_EMAIL) {
     return {
       error: errorResponse(
@@ -436,9 +387,6 @@ async function getAuthenticatedWorker(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    /*
-     * 1. Authenticate the real Supabase user.
-     */
     const authResult =
       await getAuthenticatedWorker(req);
 
@@ -448,9 +396,6 @@ export async function POST(req: NextRequest) {
 
     const { worker } = authResult;
 
-    /*
-     * 2. Read multipart upload.
-     */
     const formData = await req.formData();
 
     const audio = formData.get("audio");
@@ -486,9 +431,6 @@ export async function POST(req: NextRequest) {
         ? textValue.trim()
         : "";
 
-    /*
-     * 3. Basic file validation.
-     */
     if (audio.size <= 0) {
       return errorResponse(
         400,
@@ -503,11 +445,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /*
-     * Worker Dashboard currently uses MediaRecorder/WebM.
-     * We only accept WebM here so the server can actually
-     * inspect the duration instead of trusting the browser.
-     */
     const contentType =
       (audio.type || "").toLowerCase();
 
@@ -527,13 +464,6 @@ export async function POST(req: NextRequest) {
     const audioBuffer =
       Buffer.from(arrayBuffer);
 
-    /*
-     * 4. SERVER-SIDE DURATION CHECK.
-     *
-     * IMPORTANT:
-     * We deliberately ignore any duration sent by the
-     * browser. The server reads the uploaded WebM itself.
-     */
     const actualDuration =
       readWebmDuration(audioBuffer);
 
@@ -550,9 +480,6 @@ export async function POST(req: NextRequest) {
     const roundedDuration =
       Math.round(actualDuration);
 
-    /*
-     * 5. Enforce dataset duration rules.
-     */
     if (language === "pidgin") {
       if (
         actualDuration < PIDGIN_MIN_SECONDS ||
@@ -568,30 +495,22 @@ export async function POST(req: NextRequest) {
     }
 
     if (language === "nigerian_english") {
-      if (
-        actualDuration < NIGERIAN_ENGLISH_MIN_SECONDS
-      ) {
+      // NIGERIAN ENGLISH ONLY: Must be EXACTLY 60 seconds
+      // Use rounded duration because WebM encoding can be 60.04s / 59.96s
+      // 59.4 -> 59 ❌, 60.4 -> 60 ✅, 60.6 -> 61 ❌
+      if (roundedDuration !== NIGERIAN_ENGLISH_TARGET_SECONDS) {
         return errorResponse(
           400,
-          `Nigerian English recording must be at least ${NIGERIAN_ENGLISH_MIN_SECONDS} seconds. Server measured ${actualDuration.toFixed(
+          `Nigerian English recording must be EXACTLY 60 seconds. Server measured ${actualDuration.toFixed(
             2
-          )} seconds.`
+          )} seconds (rounded: ${roundedDuration}s). Recorder auto-stops at 60s — record again.`
         );
       }
     }
 
-    /*
-     * 6. Determine the current 5 PM Lagos recording day.
-     */
     const dayStart =
       getLagosRecordingDayStart();
 
-    /*
-     * 7. Server-side daily limit check.
-     *
-     * We count by language separately so Nigerian English
-     * does not consume the Pidgin 30-task allowance.
-     */
     const {
       count,
       error: countError,
@@ -642,20 +561,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /*
-     * 8. Generate a server-controlled storage path.
-     *
-     * The client cannot choose another worker's folder.
-     */
     const recordingId =
       crypto.randomUUID();
 
     const safeFileName =
       `${worker.worker_id}/${recordingId}.webm`;
 
-    /*
-     * 9. Upload privately through the server.
-     */
     const {
       error: uploadError,
     } = await supabaseAdmin.storage
@@ -682,24 +593,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /*
-     * 10. IMPORTANT:
-     *
-     * We do NOT use getPublicUrl().
-     *
-     * The bucket should remain private.
-     */
     const audioPath = safeFileName;
 
-    /*
-     * 11. Create the recording row.
-     *
-     * Browser-provided earnings are ignored.
-     * Browser-provided duration is ignored.
-     * Browser-provided worker_id is ignored.
-     *
-     * Chairman approval later determines the reward.
-     */
     const {
       data: recording,
       error: insertError,
@@ -712,24 +607,15 @@ export async function POST(req: NextRequest) {
         duration: roundedDuration,
         status: "pending",
         is_approved: false,
-
-        /*
-         * Never award money at submission time.
-         */
         earnings: 0,
         amount: 0,
         reward: 0,
         payout_amount: 0,
         pending_earnings: 0,
-
         language,
         audio_path: audioPath,
         file_path: audioPath,
         file_name: `${recordingId}.webm`,
-
-        /*
-         * Preserve the existing approval/payment model.
-         */
         is_paid: false,
         earnings_paid: false,
       })
@@ -744,11 +630,6 @@ export async function POST(req: NextRequest) {
         insertError.message
       );
 
-      /*
-       * Database insert failed after Storage upload.
-       * Remove only this newly-created orphan file.
-       * No existing recording is touched.
-       */
       await supabaseAdmin.storage
         .from(BUCKET)
         .remove([audioPath])
@@ -760,9 +641,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /*
-     * 12. Success.
-     */
     return NextResponse.json(
       {
         success: true,
