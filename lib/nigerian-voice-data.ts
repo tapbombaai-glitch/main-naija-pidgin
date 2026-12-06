@@ -1,99 +1,97 @@
 // lib/nigerian-voice-data.ts
 
 /**
- * MAIN NAIJA PIDGIN
- * NIGERIAN VOICE DATASET
+ * MAIN NAIJA VOICE
+ * CORRECT ENGLISH + PIDGIN - SAME CONTENT, TWO LANGUAGES
+ * Whatever is in Pidgin is also in English, so AI learns perfectly
  *
- * Recording language: Natural Nigerian English
- * Paragraph target: 120–150 words
- * Recording duration: EXACTLY 60 seconds
+ * Recording: Correct English 60 sec + Pidgin 60 sec
  * Reward: ₦30 per approved recording
- *
- * IMPORTANT:
- * Actual recording duration must be checked by the Worker Page.
- * Word count alone does not prove that a recording is exactly 60 seconds.
  */
 
 export type NigerianVoiceParagraph = {
   id: number;
-  text: string;
+  text: string; // CORRECT ENGLISH - Same Tribes, Questions, Clubs as Pidgin
+  pidginText: string; // PIDGIN ENGLISH - Same Tribes, Questions, Clubs as English
   category: string;
   estimatedSeconds: number;
 };
 
 export const NIGERIAN_VOICE_REWARD = 30;
-
 export const NIGERIAN_VOICE_MIN_DURATION = 60;
-
 export const NIGERIAN_VOICE_MIN_WORDS = 120;
-
 export const NIGERIAN_VOICE_MAX_WORDS = 150;
-
-/**
- * Ten starter paragraphs.
- * Each paragraph is designed for natural Nigerian English reading.
- */
 
 export const NIGERIAN_VOICE_PARAGRAPHS: NigerianVoiceParagraph[] = [
   {
     id: 1,
     category: "Daily Life",
     estimatedSeconds: 60,
-    text: `Good morning, my name is Chidi and I live in Port Harcourt. Yesterday, I went to the market to buy yam, pepper, tomatoes and some other food items for my mother. The market was very busy because many people came to buy things for the weekend. I met my friend Emeka near the vegetable section, and we talked about our work and plans for the coming month. After buying everything, I entered a commercial bus and returned home. When I arrived, my mother was happy because she had been waiting for the ingredients to prepare lunch. I helped her arrange the food in the kitchen before taking a short rest. Later in the evening, we prepared a delicious meal and discussed how our day had gone.`,
+    text: `Good morning, my name is Chidi. I am an Igbo boy, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Port Harcourt. My friend asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Chidi, I come from Igbo, I live in Port Harcourt. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy yam, this one is 5000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told him, The market was full, I went to buy yam, pepper and tomatoes, my boss is my mother. Yesterday I went to the market, I met my friend Emeka, who is a Chelsea fan, Tunde, who is an Arsenal fan, and Fatima, who is a Manchester United fan. We bought one orange, two mangoes, three bananas and four pineapples. I entered a bus and came back, my mother was happy, we cooked food and discussed how the day went. If I get one million, two million, three billion and three trillion naira, I will buy plenty of food.`,
+    pidginText: `Good morning, my name na Chidi, I am a Igbo boy, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Port Harcourt. My friend ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Chidi, I come from Igbo, I dey live for Port Harcourt. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy yam, this one na 5000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, Market full, I go buy yam, pepper, tomatoes, my oga na mama. Yesterday I go market, I meet my friend Emeka, e be Chelsea fan, Tunde na Arsenal fan, Fatima na Manchester United fan. We buy one orange, two mangoes, three bananas, four pineapples. I enter bus, I come back, my mama happy, we cook food, we discuss how day go. If I get one million, two million, three billion, three trillion naira, I go buy plenty food.`,
   },
   {
     id: 2,
     category: "Family",
     estimatedSeconds: 60,
-    text: `Every Sunday, my family tries to spend time together because everyone has a busy schedule during the week. My father usually wakes up early, washes his car and listens to the radio while drinking a cup of tea. My mother prepares breakfast, and my younger sister helps arrange the dining table. After eating, we sometimes visit our relatives or attend a family gathering in the neighbourhood. These visits give us an opportunity to ask about one another and share important news. Last Sunday, my uncle visited with his children, and everybody was excited to see them. We talked, laughed and took several pictures together. Before they left, my mother prepared some food for them to take home. Moments like these remind me that family support is very important.`,
+    text: `Every Sunday, my family tries to spend time together. I am a Warri boy, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, my father is an Isoko man, my uncle is an Urhobo man, and my auntie is a Hausa woman. I live in Warri. My father asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Kingsley, I come from Warri, I live in Port Harcourt. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy tea, this one is 1000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told him, I went to visit my uncle, my boss is my father. My father wakes up early, washes his car, listens to the radio and drinks tea. My mother prepares breakfast and my sister arranges the table. After we eat, we visit relatives. Last Sunday, my uncle came with his children, everybody was happy, we talked, we laughed and we took pictures. My family is one tall black man, one short yellow woman, one fat man and one slim girl. They wear red cloth, blue shoes and green bags. They bought one orange, two mangoes and three bananas. They are Chelsea, Manchester United and Arsenal fans. Comedians Sabinus, Basketmouth and AY. Presidents Tinubu and Buhari. If I get one million, two million, three billion and three trillion naira, I will build a family house.`,
+    pidginText: `Every Sunday, my family dey spend time together. I am a Warri boy, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, my uncle na Urhobo man, my auntie na Hausa woman, I dey live for Warri. My papa ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Kingsley, I come from Warri, I dey live for Port Harcourt. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy tea, this one na 1000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go visit uncle, my oga na papa. My papa dey wake early, wash car, listen radio, drink tea. My mama dey cook breakfast, my sister dey arrange table. After we chop, we go visit relatives. Last Sunday, my uncle come with him pikin, everybody happy, we talk, we laugh, we take picture. My family na one tall black man, one short yellow woman, one fat man, one slim girl. Dem wear red cloth, blue shoe, green bag. Dem buy one orange, two mangoes, three bananas. Dem be Chelsea, Manchester United, Arsenal fans. Comedian Sabinus, Basketmouth, AY. President Tinubu, Buhari. If I get one million, two million, three billion, three trillion naira, I go build family house.`,
   },
   {
     id: 3,
     category: "Transportation",
     estimatedSeconds: 60,
-    text: `Travelling around a busy Nigerian city requires patience and good planning. On Monday morning, I left my house earlier than usual because I had an important appointment in the city centre. Unfortunately, the road was already crowded when I reached the bus stop. Several buses arrived, but most of them were completely full. I eventually found a driver who was going in my direction and entered the vehicle with other passengers. Along the journey, we experienced heavy traffic near a major junction because road construction had reduced the available space. Some passengers became impatient, while others quietly checked their phones. I finally reached my destination with enough time to prepare for my appointment. Since that experience, I always try to leave home early whenever I have something important to do.`,
+    text: `Travelling around a busy Nigerian city requires patience and good planning. I am a Lagos boy, my friend is a Warri boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Lagos. The driver asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Tunde, I come from Lagos, I live in Lagos. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to go to the city centre, this one is 1000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? Why are you behaving like this? I told him, Traffic held me, I went to work, my boss is my boss. On Monday morning, I left home early because I had an appointment. The road was full, the bus was full, I found a driver who was going my way. On the journey, we saw traffic at the junction because they were constructing the road. Some passengers were angry, others were checking their phones. I arrived on time. My bus is one red bus, two blue buses and three green buses. The passengers are one tall black man, one short yellow woman, one fat man and one slim girl. They are Chelsea, Manchester United, Arsenal and Liverpool fans. They bought one orange, two mangoes and three bananas. Presidents Tinubu, Buhari and Sanwo-Olu. If I get one million and three trillion naira, I will buy a car.`,
+    pidginText: `To travel for busy Nigerian city need patience. I am a Lagos boy, my friend na Warri boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Lagos. Driver ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Tunde, I come from Lagos, I dey live for Lagos. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want go city centre, this one na 1000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? Why you dey do like this? I tell am, Traffic hold me, I go work, my oga na boss. On Monday morning, I leave house early because I get appointment. Road full, bus full, I find driver wey dey go my side. For journey, we see traffic for junction because dem dey construct road. Some passengers vex, others dey check phone. I reach on time. My bus na one red bus, two blue buses, three green buses. Passengers na one tall black man, one short yellow woman, one fat man, one slim girl. Dem be Chelsea, Manchester United, Arsenal, Liverpool fans. Dem buy one orange, two mangoes, three bananas. President Tinubu, Buhari, Sanwo-Olu. If I get one million, three trillion naira, I go buy car.`,
   },
   {
     id: 4,
     category: "Education",
     estimatedSeconds: 60,
-    text: `Education has opened many opportunities for young people across Nigeria. When I was in secondary school, my teachers encouraged us to read regularly and develop useful skills outside the classroom. Mathematics was sometimes difficult for me, but my teacher patiently explained every topic until I understood it. I also enjoyed English lessons because they helped me communicate more confidently with other people. During examination periods, my classmates and I usually studied together after school. We shared textbooks, discussed difficult questions and encouraged one another to keep working hard. Although school life was not always easy, those experiences taught me discipline and determination. Today, I understand that learning does not end after graduation. People must continue improving their knowledge because the world keeps changing and new opportunities require new skills.`,
+    text: `Education has opened many opportunities for young people across Nigeria. I am a Yoruba girl, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Lagos. My teacher asked me, What is your name? Where do you come from? Where do you live? I told her, My name is Adeola, I come from Yoruba, I live in Lagos. She asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told her, I want to buy a book, this one is 5000 naira, I have eaten, yes I went to school. She asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told her, I went to study, my boss is my teacher. When I was in secondary school, my teachers encouraged us to read. Mathematics was hard for me, but my teacher explained it well. I liked English because it helped me to talk well. During examination time, my classmates and I studied together after school. We shared textbooks and discussed questions. My classmates are Emeka, a Chelsea fan, Tunde, an Arsenal fan, and Fatima, a Manchester United fan. We carry one biro, two pencils, three rulers, four books, five bags and six shoes. We bought one orange, two mangoes, three bananas and four pineapples. Presidents Tinubu, Buhari, Trump and Obama. If I get one million, two million, three billion and three trillion naira, I will build a school.`,
+    pidginText: `Education don open many opportunities for young people for Nigeria. I am a Yoruba girl, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Lagos. My teacher ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Adeola, I come from Yoruba, I dey live for Lagos. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy book, this one na 5000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go study, my oga na teacher. When I dey secondary school, my teachers encourage us to read. Mathematics hard for me, but my teacher explain am well. I like English because e help me talk well. For exam time, my classmates and I dey study together after school. We share textbooks, discuss questions. My classmates na Emeka Chelsea fan, Tunde Arsenal fan, Fatima Manchester United fan. We carry one biro, two pencils, three rulers, four books, five bags, six shoes. We buy one orange, two mangoes, three bananas, four pineapples. President Tinubu, Buhari, Trump, Obama. If I get one million, two million, three billion, three trillion naira, I go build school.`,
   },
   {
     id: 5,
     category: "Business",
     estimatedSeconds: 60,
-    text: `Starting a small business requires careful planning, patience and a good understanding of customers. My neighbour opened a small provision shop several years ago with money she had saved from her previous job. At first, the business was not making much profit because there were already several shops on the same street. However, she treated customers politely, kept her shop clean and made sure popular products were always available. Gradually, more people started buying from her because they trusted her service. She also began keeping proper records of daily sales and expenses. Whenever she noticed that a product was selling quickly, she ordered more before the stock finished. Her experience has taught me that a successful business does not grow in one day. Consistency and good customer relationships matter greatly.`,
+    text: `Starting a small business requires planning, patience and understanding customers. I am a Benin woman, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Warri woman, and my father is an Isoko man. I live in Benin. The customer asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Osas, I come from Benin, I live in Benin. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy provision, this one is 2000 naira, I have eaten, my child went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told him, I went to buy goods, my boss is me. My neighbour opened a provision shop with the money she saved. At first, the business was not making profit because many shops were on the same street. But she treated customers well, kept the shop clean and kept popular products. Gradually, people started to buy from her because they trusted her. She kept records of sales. Her shop has one bag of rice, two bags of beans, three bags of garri, four bottles of palm oil, five bottles of oil and six packs of maggi. The customers are one tall black man, one short yellow woman, one fat man and one slim girl. They are Chelsea, Manchester United and Arsenal fans. They bought one orange, two mangoes and three bananas. Presidents Tinubu and Buhari. If I get one million and three trillion naira, I will open a big shop.`,
+    pidginText: `To start small business need planning, patience and sabi customers. I am a Benin woman, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Warri woman, my papa na Isoko man, I dey live for Benin. Customer ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Osas, I come from Benin, I dey live for Benin. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy provision, this one na 2000 naira, I don chop, my pikin go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go buy goods, my oga na me. My neighbour open provision shop with money she save. At first, business no dey make profit because many shops dey same street. But she treat customers well, keep shop clean, keep popular products. Small small, people start to buy from her because dem trust her. She dey keep record of sales. Her shop get one bag of rice, two bags of beans, three bags of garri, four bottles of palm oil, five bottles of oil, six packs of maggi. Customers na one tall black man, one short yellow woman, one fat man, one slim girl. Dem be Chelsea, Manchester United, Arsenal fans. Dem buy one orange, two mangoes, three bananas. President Tinubu, Buhari. If I get one million, three trillion naira, I go open big shop.`,
   },
   {
     id: 6,
     category: "Weather",
     estimatedSeconds: 60,
-    text: `The weather in Nigeria can change quickly, especially during the rainy season. One morning, I left home under a bright sky because there was no sign of rain. I had planned to visit a friend who lived several streets away, so I decided to walk instead of taking a bus. Halfway through the journey, dark clouds appeared and the wind became stronger. Within a few minutes, heavy rain started falling, forcing people along the road to look for shelter. I entered a nearby shop and waited with other customers until the rain became lighter. Some people were worried about getting late to work, while others used the opportunity to make phone calls. When the rain finally stopped, the roads were wet and traffic moved slowly. That day reminded me to carry an umbrella whenever I travel during the rainy season.`,
+    text: `The weather in Nigeria can change quickly, especially during the rainy season. I am a Port Harcourt girl, my friend is a Lagos boy, my sister is a Warri girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Port Harcourt. My friend asked me, What is your name? Where do you come from? Where do you live? I told her, My name is Blessing, I come from Port Harcourt, I live in Port Harcourt. She asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told her, I want to buy an umbrella, this one is 3000 naira, I have eaten, yes I went to school. She asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told her, The rain held me, my boss is my mother. One morning, I left home under a bright sky, there was no sign of rain. I planned to visit a friend who lived a few streets away, so I decided to walk. Halfway, dark clouds came and the wind became strong. Within a few minutes, heavy rain started to fall and people looked for shelter. I entered a nearby shop and waited with other customers until the rain became lighter. Some people worried about being late for work, others made phone calls. When the rain stopped, the roads were wet and traffic moved slowly. That day reminded me to carry an umbrella. I wear a red raincoat, blue shoes and a green bag. I bought one orange, two mangoes and three bananas. My friends are Emeka, a Chelsea fan, Tunde, an Arsenal fan, and Fatima, a Manchester United fan. Presidents Tinubu and Buhari. If I get one billion and three trillion naira, I will build drainage.`,
+    pidginText: `Weather for Nigeria fit change quick, especially for rainy season. I am a Port Harcourt girl, my friend na Lagos boy, my sister na Warri girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Port Harcourt. My friend ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Blessing, I come from Port Harcourt, I dey live for Port Harcourt. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy umbrella, this one na 3000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, Rain hold me, my oga na mama. One morning, I leave house under bright sky, no sign of rain. I plan to visit friend wey live few streets away, so I decide to waka. Halfway, dark clouds come, wind strong. Within few minutes, heavy rain start to fall, people look for shelter. I enter nearby shop, wait with other customers till rain light. Some people worry about late for work, others dey make phone calls. When rain stop, roads wet, traffic slow. That day remind me to carry umbrella. I wear red raincoat, blue shoe, green bag. I buy one orange, two mangoes, three bananas. My friends Emeka Chelsea fan, Tunde Arsenal fan, Fatima Manchester United fan. President Tinubu, Buhari. If I get one billion, three trillion naira, I go build drainage.`,
   },
   {
     id: 7,
     category: "Technology",
     estimatedSeconds: 60,
-    text: `Technology has changed the way people communicate, work and manage everyday activities in Nigeria. Many people now use smartphones to send messages, attend online meetings and learn new skills from home. Small business owners also advertise their products through social media instead of depending only on physical shops. Last week, I helped my younger cousin create an email account because she needed it for an online training programme. We downloaded the required application, completed the registration and checked that everything was working properly. She was excited because the programme would teach her how to use digital tools for business. However, I also explained that people should be careful when sharing personal information online. Technology is useful, but users must protect their accounts and avoid suspicious messages. Learning how to use digital services responsibly is becoming increasingly important.`,
+    text: `Technology has changed how people communicate, work and manage everyday activities in Nigeria. I am an Akwa Ibom boy, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is a Warri boy, my mother is a Benin woman, and my father is an Isoko man. I live in Uyo. My cousin asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Ekanem, I come from Akwa Ibom, I live in Uyo. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy a phone, this one is 100000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told him, I went to learn computer, my boss is my teacher. Many people now use smartphones to send messages, attend online meetings and learn new skills at home. Small business owners advertise products on social media. Last week, I helped my younger cousin create an email account because she needed it for online training. We downloaded the app, completed the registration and checked everything. She was happy because the programme would teach her digital tools. I told her to be careful when she shares personal information online. I have one black phone, two chargers, three earpieces, four biros and five pencils. I bought one orange, two mangoes and three bananas. My friends are Emeka, a Chelsea fan, Tunde, an Arsenal fan, and Fatima, a Manchester United fan. Presidents Tinubu, Buhari, Trump and Obama. If I get one million and three trillion naira, I will buy a laptop.`,
+    pidginText: `Technology don change how people dey communicate, work and manage everyday activities for Nigeria. I am a Akwa Ibom boy, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Warri boy, my mama na Benin woman, my papa na Isoko man, I dey live for Uyo. My cousin ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Ekanem, I come from Akwa Ibom, I dey live for Uyo. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy phone, this one na 100000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go learn computer, my oga na teacher. Many people now dey use smartphones to send messages, attend online meetings, learn new skills for house. Small business owners dey advertise products for social media. Last week, I help my younger cousin create email account because she need am for online training. We download app, complete registration, check everything. She happy because programme go teach her digital tools. I tell am make she careful when she dey share personal info online. I get one black phone, two chargers, three earpieces, four biro, five pencils. I buy one orange, two mangoes, three bananas. My friends Emeka Chelsea fan, Tunde Arsenal fan, Fatima Manchester United fan. President Tinubu, Buhari, Trump, Obama. If I get one million, three trillion naira, I go buy laptop.`,
   },
   {
     id: 8,
     category: "Health and Lifestyle",
     estimatedSeconds: 60,
-    text: `Maintaining a healthy lifestyle involves making sensible choices every day. I have recently started paying more attention to the food I eat and the amount of time I spend sitting down. Instead of buying snacks every afternoon, I sometimes prepare fruit at home and carry it to work. I also try to drink enough clean water throughout the day. In the evening, when the weather is suitable, I take a walk around my neighbourhood to relax after work. My friend recently joined a local exercise group, and he invited me to participate in their weekend activities. We agreed that staying active would be easier if we encouraged one another. Rest is equally important, so I try to maintain a regular sleeping routine. Small positive habits can make a meaningful difference over time.`,
+    text: `Maintaining a healthy lifestyle means making sensible choices every day. I am a Hausa woman, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Kano. My friend asked me, What is your name? Where do you come from? Where do you live? I told her, My name is Fatima, I come from Hausa, I live in Kano. She asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told her, I want to buy fruit, this one is 2000 naira, I have eaten, my child went to school. She asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told her, I went to buy fruit, my boss is my doctor. I have started to pay attention to the food I eat and the time I spend sitting down. Instead of buying snacks every afternoon, I prepare fruit at home and carry it to work. I try to drink enough clean water. In the evening, when the weather is good, I walk around my neighbourhood to relax after work. My friend joined an exercise group and invited me for weekend activities. We agreed that staying active would be easy if we encouraged each other. Rest is important too, so I try to maintain a regular sleeping routine. I bought one orange, two mangoes, three bananas, four pineapples, five pawpaws, six apples and seven watermelons. My friends are Emeka, a Chelsea fan, and Tunde, an Arsenal fan. Presidents Tinubu and Buhari. If I get one million and three trillion naira, I will build a gym.`,
+    pidginText: `To maintain healthy lifestyle na to make sensible choices every day. I am a Hausa woman, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Kano. My friend ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Fatima, I come from Hausa, I dey live for Kano. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy fruit, this one na 2000 naira, I don chop, my pikin go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go buy fruit, my oga na doctor. I don start to pay attention to food I dey chop and time I dey sit down. Instead of buying snacks every afternoon, I dey prepare fruit for house and carry am go work. I dey try drink enough clean water. For evening, when weather good, I dey waka round neighbourhood to relax after work. My friend join exercise group, e invite me for weekend activities. We agree say to stay active go easy if we encourage each other. Rest important too, so I dey try maintain regular sleeping routine. I buy one orange, two mangoes, three bananas, four pineapples, five pawpaw, six apples, seven watermelons. My friends Emeka Chelsea fan, Tunde Arsenal fan. President Tinubu, Buhari. If I get one million, three trillion naira, I go build gym.`,
   },
   {
     id: 9,
     category: "Community",
     estimatedSeconds: 60,
-    text: `People in a community can achieve great things when they work together and support one another. Last month, residents of our street organised a clean-up exercise to remove waste from the drainage channels and clear the roadsides. Several young people arrived early with gloves, shovels and waste bags. Some older residents provided drinking water and helped organise the different groups. Although the work was tiring, everyone understood that a cleaner environment would benefit the entire neighbourhood. By midday, the surroundings looked much better than they had before the exercise started. Our community leader thanked everyone and encouraged residents to avoid throwing rubbish into the drainage system. We also discussed plans to organise similar activities every few weeks. The experience showed me that improving a neighbourhood does not depend on one person alone. Everyone has a role to play.`,
+    text: `People in a community can achieve great things when they work together. I am an Ijaw boy, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Bayelsa. My neighbour asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Tamara, I come from Ijaw, I live in Bayelsa. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy a shovel, this one is 5000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? I told him, I went for clean-up, my boss is the community leader. Last month, residents of our street organised a clean-up to remove waste from the drainage and clear the roadsides. Several young people came early with gloves, shovels and waste bags. Some older residents provided water and helped to organise groups. Although the work was tiring, everyone understood that a cleaner environment would benefit the neighbourhood. By midday, the surroundings looked much better. Our community leader thanked everyone and encouraged residents not to throw rubbish in the drainage. We discussed plans to organise similar activities every few weeks. We carry one shovel, two brooms, three bags, four biros and five pencils. We bought one orange, two mangoes and three bananas. We are Chelsea, Manchester United and Arsenal fans. Presidents Tinubu, Buhari, Wike and Fubara. If I get one billion and three trillion naira, I will clean the street.`,
+    pidginText: `People for community fit achieve great things when dem work together. I am a Ijaw boy, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Bayelsa. My neighbour ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Tamara, I come from Ijaw, I dey live for Bayelsa. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy shovel, this one na 5000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? I tell am, I go clean-up, my oga na community leader. Last month, residents for our street organise clean-up to remove waste from drainage and clear roadsides. Several young people come early with gloves, shovels, waste bags. Some older residents provide water and help organise groups. Although work tiring, everyone understand say cleaner environment go benefit neighbourhood. By midday, surroundings look much better. Our community leader thank everyone and encourage residents to no throw rubbish for drainage. We discuss plans to organise similar activities every few weeks. We carry one shovel, two brooms, three bags, four biro, five pencils. We buy one orange, two mangoes, three bananas. We be Chelsea, Manchester United, Arsenal fans. President Tinubu, Buhari, Wike, Fubara. If I get one billion, three trillion naira, I go clean street.`,
   },
   {
     id: 10,
     category: "Personal Experience",
     estimatedSeconds: 60,
-    text: `One of the most important lessons I have learned is that success requires patience and consistent effort. A few years ago, I wanted to learn a new skill, but I found the lessons difficult during the first weeks. Sometimes I made mistakes and felt discouraged because other learners seemed to understand everything faster than I did. Instead of giving up, I decided to practise for a short time every evening. I also asked questions whenever I needed help and carefully reviewed the areas where I struggled. After several months, I noticed that my confidence had improved and I could complete tasks that once seemed impossible. That experience changed the way I approach challenges. I now understand that people learn at different speeds, and progress does not always happen immediately. What matters is the willingness to continue learning and improving.`,
+    text: `One of the most important lessons I have learned is that success requires patience and consistent effort. I am an Urhobo boy, my friend is a Lagos boy, my sister is a Port Harcourt girl, my brother is an Akwa Ibom boy, my mother is a Benin woman, and my father is an Isoko man. I live in Warri. My friend asked me, What is your name? Where do you come from? Where do you live? I told him, My name is Efe, I come from Urhobo, I live in Warri. He asked me, What do you want to buy? How much is this? Have you eaten? Did you go to school today? I told him, I want to buy a book, this one is 4000 naira, I have eaten, yes I went to school. He asked me, Why did you not come back earlier? What did you do in the market? Who is your boss? Why are you behaving like this? I told him, I went to practise, my boss is my teacher. A few years ago, I wanted to learn a new skill, but I found the lessons difficult in the first weeks. Sometimes I made mistakes and felt discouraged because other learners seemed to understand faster. Instead of giving up, I decided to practise for a short time every evening. I also asked questions whenever I needed help and reviewed the areas where I struggled. After several months, I noticed that my confidence had improved and I could complete tasks that once seemed impossible. My friends are Emeka, a Chelsea fan, Tunde, an Arsenal fan, and Fatima, a Manchester United fan. I carry one biro, two pencils, three rulers and four books. I bought one orange, two mangoes and three bananas. Presidents Tinubu and Buhari. If I get one million, two million, three billion and three trillion naira, I will learn more.`,
+    pidginText: `One of the most important lessons I don learn na say success need patience and consistent effort. I am a Urhobo boy, my friend na Lagos boy, my sister na Port Harcourt girl, my brother na Akwa Ibom boy, my mama na Benin woman, my papa na Isoko man, I dey live for Warri. My friend ask me, Wetin be your name? Where you come from? Where you dey live? I tell am, My name na Efe, I come from Urhobo, I dey live for Warri. E ask me, Wetin you want buy? How much be this? You don chop? You go school today? I tell am, I want buy book, this one na 4000 naira, I don chop, yes I go school. E ask me, Why you no come back earlier? What you do for market? Who be your oga? Why you dey do like this? I tell am, I go practise, my oga na teacher. A few years ago, I want learn new skill, but I find lessons difficult for first weeks. Sometimes I make mistakes and feel discouraged because other learners seem to understand faster. Instead of giving up, I decide to practise for short time every evening. I also ask questions whenever I need help and review areas where I struggle. After several months, I notice say my confidence don improve and I fit complete tasks wey once seem impossible. My friends Emeka Chelsea fan, Tunde Arsenal fan, Fatima Manchester United fan. I carry one biro, two pencils, three rulers, four books. I buy one orange, two mangoes, three bananas. President Tinubu, Buhari. If I get one million, two million, three billion, three trillion naira, I go learn more.`,
   },
 ];
 
@@ -101,108 +99,45 @@ export const NIGERIAN_VOICE_PARAGRAPHS: NigerianVoiceParagraph[] = [
  * Count words in a paragraph.
  */
 export function countNigerianVoiceWords(text: string): number {
-  return text
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-/**
- * Check whether a paragraph meets the required word range.
- */
-export function isValidNigerianVoiceParagraph(
-  text: string
-): boolean {
+export function countPidginWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function isValidNigerianVoiceParagraph(text: string): boolean {
   const wordCount = countNigerianVoiceWords(text);
-
-  return (
-    wordCount >= NIGERIAN_VOICE_MIN_WORDS &&
-    wordCount <= NIGERIAN_VOICE_MAX_WORDS
-  );
+  return wordCount >= NIGERIAN_VOICE_MIN_WORDS && wordCount <= NIGERIAN_VOICE_MAX_WORDS;
 }
 
-/**
- * Return all available Nigerian English paragraphs.
- */
 export function getAllNigerianVoiceParagraphs(): NigerianVoiceParagraph[] {
   return NIGERIAN_VOICE_PARAGRAPHS;
 }
 
-/**
- * Find one paragraph using its ID.
- */
-export function getNigerianVoiceById(
-  id: number
-): NigerianVoiceParagraph | undefined {
-  return NIGERIAN_VOICE_PARAGRAPHS.find(
-    (paragraph) => paragraph.id === id
-  );
+export function getNigerianVoiceById(id: number): NigerianVoiceParagraph | undefined {
+  return NIGERIAN_VOICE_PARAGRAPHS.find((p) => p.id === id);
 }
 
-/**
- * Return paragraphs belonging to a category.
- */
-export function getNigerianVoiceByCategory(
-  category: string
-): NigerianVoiceParagraph[] {
-  return NIGERIAN_VOICE_PARAGRAPHS.filter(
-    (paragraph) =>
-      paragraph.category.toLowerCase() === category.toLowerCase()
-  );
+export function getNigerianVoiceByCategory(category: string): NigerianVoiceParagraph[] {
+  return NIGERIAN_VOICE_PARAGRAPHS.filter((p) => p.category.toLowerCase() === category.toLowerCase());
 }
 
-/**
- * Return a random paragraph.
- */
 export function getRandomNigerianVoice(): NigerianVoiceParagraph {
-  const index = Math.floor(
-    Math.random() * NIGERIAN_VOICE_PARAGRAPHS.length
-  );
-
+  const index = Math.floor(Math.random() * NIGERIAN_VOICE_PARAGRAPHS.length);
   return NIGERIAN_VOICE_PARAGRAPHS[index];
 }
 
-/**
- * Return the paragraph for a given day.
- * This gives workers a predictable daily paragraph selection.
- */
-export function getTodayNigerianVoice(
-  date: Date = new Date()
-): NigerianVoiceParagraph {
-  const dayNumber = Math.floor(
-    Date.UTC(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate()
-    ) / 86400000
-  );
-
-  const index =
-    ((dayNumber % NIGERIAN_VOICE_PARAGRAPHS.length) +
-      NIGERIAN_VOICE_PARAGRAPHS.length) %
-    NIGERIAN_VOICE_PARAGRAPHS.length;
-
+export function getTodayNigerianVoice(date: Date = new Date()): NigerianVoiceParagraph {
+  const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const index = ((dayNumber % NIGERIAN_VOICE_PARAGRAPHS.length) + NIGERIAN_VOICE_PARAGRAPHS.length) % NIGERIAN_VOICE_PARAGRAPHS.length;
   return NIGERIAN_VOICE_PARAGRAPHS[index];
 }
 
-/**
- * Check whether a recording is EXACTLY 60 seconds.
- *
- * Call this from the Worker Page before allowing submission.
- * Returns true ONLY when duration is exactly 60 seconds.
- */
-export function isNigerianVoiceRecordingLongEnough(
-  durationSeconds: number
-): boolean {
+export function isNigerianVoiceRecordingLongEnough(durationSeconds: number): boolean {
   return durationSeconds === NIGERIAN_VOICE_MIN_DURATION;
 }
 
-/**
- * Short alias for Exactly-60 check.
- * Same logic: true only when duration is exactly 60.
- */
-export function isExactlySixtySeconds(
-  durationSeconds: number
-): boolean {
+export function isExactlySixtySeconds(durationSeconds: number): boolean {
   return durationSeconds === NIGERIAN_VOICE_MIN_DURATION;
 }
