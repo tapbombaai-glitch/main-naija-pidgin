@@ -41,9 +41,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // FIX 1: Added language - dashboard needs this to lock language
     const { data: worker, error: workerError } = await admin
       .from("workers")
-      .select("worker_id")
+      .select("worker_id, language")
       .eq("auth_user_id", user.id)
       .maybeSingle();
 
@@ -64,11 +65,13 @@ export async function GET(request: NextRequest) {
 
     const approved = recordings || [];
 
+    // Lifetime = paid + unpaid approved - never resets
     const lifetime = approved.reduce(
       (sum, row) => sum + Number(row.earnings || 0),
       0
     );
 
+    // Unpaid = approved AND is_paid != true - drops after Chairman marks paid, Lifetime stays
     const unpaid = approved.reduce(
       (sum, row) =>
         sum +
@@ -84,6 +87,7 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         worker_id: worker.worker_id,
+        language: worker.language, // FIX 2: Return language to dashboard
         total: lifetime,
         unpaid,
         approved: approved.length,
