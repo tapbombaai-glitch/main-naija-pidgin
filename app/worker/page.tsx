@@ -78,6 +78,9 @@ export default function WorkersPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<any>(null);
+  // 1. Add two recording refs
+  const recordingStartedAtRef = useRef<number | null>(null);
+  const completedDurationRef = useRef<number>(0);
   const stopTimeoutRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const TOTAL_RECORDING_TARGET = 500;
@@ -442,21 +445,41 @@ export default function WorkersPage() {
         const mr = new MediaRecorder(stream, { mimeType: "audio/webm;codecs=opus" });
         mediaRecorderRef.current = mr; audioChunksRef.current = [];
         mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+        // 2. Fix Nigerian English recording completion
         mr.onstop = () => {
-          if (timerRef.current) clearInterval(timerRef.current);
-          if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); stopTimeoutRef.current = null; }
-          const blob = new Blob(audioChunksRef.current, { type: "audio/webm" }); setAudioURL(URL.createObjectURL(blob)); stream.getTracks().forEach(t => t.stop());
-          setTimer(60);
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+          if (stopTimeoutRef.current) {
+            clearTimeout(stopTimeoutRef.current);
+            stopTimeoutRef.current = null;
+          }
+          const startedAt = recordingStartedAtRef.current;
+          const actualSeconds = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+          completedDurationRef.current = actualSeconds;
+          const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+          setAudioURL(URL.createObjectURL(blob));
+          stream.getTracks().forEach(t => t.stop());
+          streamRef.current = null;
+          setTimer(actualSeconds >= 59.5 ? 60 : Math.floor(actualSeconds));
+          recordingStartedAtRef.current = null;
         };
-        mr.start(); setIsRecording(true); setAudioURL(null); setTimer(0); setNoiseScore(0); setNoiseWarning("");
-        // NIGERIAN ENGLISH ONLY: Real elapsed timer — no drift, always hits exactly 60
-        const startTime = Date.now();
+        // 3. Fix Nigerian English recording start
+        recordingStartedAtRef.current = Date.now();
+        completedDurationRef.current = 0;
+        mr.start();
+        setIsRecording(true);
+        setAudioURL(null);
+        setTimer(0);
+        setNoiseScore(0);
+        setNoiseWarning("");
+        const startTime = recordingStartedAtRef.current;
         timerRef.current = setInterval(() => {
-          const elapsed = Math.floor((Date.now() - startTime) / 1000);
+          const elapsed = Math.floor((Date.now() - (startTime || Date.now())) / 1000);
           setTimer(Math.min(elapsed, 60));
-        }, 250);
-        // NIGERIAN ENGLISH ONLY: Auto-stop at exactly 60s
-        if (stopTimeoutRef.current) clearTimeout(stopTimeoutRef.current);
+        }, 200);
+        if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); }
         stopTimeoutRef.current = setTimeout(() => {
           if (mediaRecorderRef.current?.state === "recording") {
             mediaRecorderRef.current.stop();
@@ -481,15 +504,44 @@ export default function WorkersPage() {
       const mr = new MediaRecorder(stream, { mimeType: "audio/webm;codecs=opus" });
       mediaRecorderRef.current = mr; audioChunksRef.current = [];
       mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+      // 4. Fix Pidgin recording completion
       mr.onstop = () => {
-        if (timerRef.current) clearInterval(timerRef.current);
-        if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); stopTimeoutRef.current = null; }
-        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" }); setAudioURL(URL.createObjectURL(blob)); stream.getTracks().forEach(t => t.stop());
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        if (stopTimeoutRef.current) {
+          clearTimeout(stopTimeoutRef.current);
+          stopTimeoutRef.current = null;
+        }
+        const startedAt = recordingStartedAtRef.current;
+        const actualSeconds = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+        completedDurationRef.current = actualSeconds;
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        setAudioURL(URL.createObjectURL(blob));
+        stream.getTracks().forEach(t => t.stop());
+        streamRef.current = null;
+        setTimer(Math.floor(actualSeconds));
+        recordingStartedAtRef.current = null;
       };
-      mr.start(); setIsRecording(true); setAudioURL(null); setTimer(0); setNoiseScore(0); setNoiseWarning("");
-      timerRef.current = setInterval(() => setTimer((p: number) => p + 1), 1000);
-      if (stopTimeoutRef.current) clearTimeout(stopTimeoutRef.current);
-      stopTimeoutRef.current = setTimeout(() => { if (mediaRecorderRef.current?.state === "recording") { mediaRecorderRef.current.stop(); setIsRecording(false); } }, 65000);
+      // 5. Fix Pidgin recording start
+      recordingStartedAtRef.current = Date.now();
+      completedDurationRef.current = 0;
+      mr.start();
+      setIsRecording(true);
+      setAudioURL(null);
+      setTimer(0);
+      setNoiseScore(0);
+      setNoiseWarning("");
+      const startTime = recordingStartedAtRef.current;
+      timerRef.current = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - (startTime || Date.now())) / 1000);
+        setTimer(elapsed);
+      }, 250);
+      if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); }
+      stopTimeoutRef.current = setTimeout(() => {
+        if (mediaRecorderRef.current?.state === "recording") { mediaRecorderRef.current.stop(); setIsRecording(false); }
+      }, 64500);
     } catch { alert("Abeg allow microphone!"); }
   };
 
@@ -497,30 +549,52 @@ export default function WorkersPage() {
   const reRecord = () => {
     if (isRecording) { mediaRecorderRef.current?.stop(); setIsRecording(false); }
     setAudioURL(null); setTimer(0); setNoiseScore(0); setNoiseWarning(""); setFrozenSentence(null); frozenSentenceRef.current = null;
+    completedDurationRef.current = 0;
+    recordingStartedAtRef.current = null;
     if (timerRef.current) clearInterval(timerRef.current);
     if (stopTimeoutRef.current) { clearTimeout(stopTimeoutRef.current); stopTimeoutRef.current = null; }
   };
+
   const dailySentenceCount = Math.min(DAILY_RECORDING_LIMIT, sentences.length);
-  const submitViaSecureAPI = async (blob: Blob, language: "pidgin" | "nigerian_english", text: string, filePrefix: string) => {
+
+  // 6. Update the secure API submission function - sends client_duration (API expects this) + duration_seconds
+  const submitViaSecureAPI = async (
+    blob: Blob,
+    language: "pidgin" | "nigerian_english",
+    text: string,
+    filePrefix: string,
+    durationSeconds: number
+  ) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) throw new Error("Session expired. Please logout and login again.");
+    if (!session?.access_token) {
+      throw new Error("Session expired. Please logout and login again.");
+    }
+    if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+      throw new Error("Invalid recording duration. Please record again.");
+    }
     const form = new FormData();
     form.append("audio", blob, `${filePrefix}-${Date.now()}.webm`);
     form.append("language", language);
     form.append("text", text);
+    form.append("client_duration", String(durationSeconds));
+    form.append("duration_seconds", String(durationSeconds));
     const res = await fetch("/api/worker/submit-recording", {
       method: "POST",
       headers: { Authorization: `Bearer ${session.access_token}` },
       body: form,
     });
     const result = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(result?.error || "Submission failed.");
+    if (!res.ok || result.success === false) {
+      throw new Error(result?.error || "Recording submission failed.");
+    }
+    if (!result.recording?.id) {
+      throw new Error("Recording was not confirmed by the server. Please try again.");
+    }
     return result.recording;
   };
 
   const saveAndNext = async () => {
     if (isNigerianVoiceMode) {
-      // NIGERIAN ENGLISH ONLY: Must be exactly 60 seconds
       if (timer !== NIGERIAN_VOICE_TARGET_SECONDS) {
         alert(`❌ FAIL! Your voice na ${timer} seconds. Nigerian English recording must be EXACTLY 60 seconds. Recorder go auto-stop at 60s. Record again.`);
         return;
@@ -537,7 +611,13 @@ export default function WorkersPage() {
         if (noiseResult.status === "NOISY") { setSavingRecording(false); setNoiseWarning(noiseResult.reason); alert(`❌ REJECTED - NOISY!\n\n${noiseResult.reason}\n\nScore: ${noiseResult.score}/100 (Need 60+)`); return; }
         if (noiseResult.status === "WARNING") { const goAhead = confirm(`⚠️ ${noiseResult.reason}\n\nScore: ${noiseResult.score}/100\n\nYou want submit am still, or you want record again?`); if (!goAhead) { setSavingRecording(false); return; } }
         const recordingText = frozenSentenceRef.current || frozenSentence || currentNigerianVoice.text;
-        await submitViaSecureAPI(blob, "nigerian_english", recordingText, "GIN-NigerianEnglish");
+        await submitViaSecureAPI(
+          blob,
+          "nigerian_english",
+          recordingText,
+          "GIN-NigerianEnglish",
+          completedDurationRef.current
+        );
         setNigerianVoiceIndex(prev => prev + 1); setNigerianVoiceToday(prev => prev + 1);
         setAudioURL(null); setTimer(0); setNoiseScore(0); setNoiseWarning(""); setFrozenSentence(null); frozenSentenceRef.current = null;
         showToast("✅ NIGERIAN ENGLISH SUBMITTED • Awaiting Chairman Approval");
@@ -562,7 +642,13 @@ export default function WorkersPage() {
       if (noiseResult.status === "NOISY") { setSavingRecording(false); setNoiseWarning(noiseResult.reason); alert(`❌ REJECTED - NOISY!\n\n${noiseResult.reason}\n\nScore: ${noiseResult.score}/100 (Need 60+)`); return; }
       if (noiseResult.status === "WARNING") { const goAhead = confirm(`⚠️ ${noiseResult.reason}\n\nScore: ${noiseResult.score}/100\n\nYou want submit am still, or you want record again?`); if (!goAhead) { setSavingRecording(false); return; } }
       const recordingText = frozenSentenceRef.current || frozenSentence || sentences[currentSentenceIndex];
-      const recordingRow = await submitViaSecureAPI(blob, "pidgin", recordingText, "GIN-Pidgin");
+      const recordingRow = await submitViaSecureAPI(
+        blob,
+        "pidgin",
+        recordingText,
+        "GIN-Pidgin",
+        completedDurationRef.current
+      );
       const data = { id: recordingRow?.id || Date.now(), worker_id: workerId, lang: DATASET_PIDGIN, sentence: recordingText, fileName: `GIN-Pidgin-${Date.now()}.webm`, time: new Date().toISOString(), earnings: 0, status: "pending", approved: false };
       let old: any[] = [];
       try { const raw = localStorage.getItem("gin_recordings"); const parsed = raw ? JSON.parse(raw) : []; old = Array.isArray(parsed) ? parsed : []; } catch { old = []; }
