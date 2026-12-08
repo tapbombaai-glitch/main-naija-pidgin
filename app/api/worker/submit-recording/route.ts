@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     const audio = form.get("audio");
     const language = String(form.get("language") || "").toLowerCase();
     const text = String(form.get("text") || "").trim();
-    const durationSeconds = Number(form.get("duration_seconds"));
+    const durationSeconds = Number(form.get("duration_seconds") || form.get("client_duration"));
 
     if (!(audio instanceof File) || audio.size === 0) {
       return invalid("Audio file is empty. Please record again.");
@@ -137,13 +137,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // FIXED: Use real Supabase columns only - auth_user_id, worker_id, language
     const {
       data: workerRow,
       error: workerError,
     } = await admin
       .from("workers")
-      .select("id, worker_id, registered_language, language")
-      .eq("user_id", user.id)
+      .select("worker_id, language")
+      .eq("auth_user_id", user.id)
       .maybeSingle();
 
     if (workerError) {
@@ -162,10 +163,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const workerId = workerRow.worker_id || workerRow.id;
+    // FIXED: No workerRow.id, no registered_language
+    const workerId = workerRow.worker_id;
 
     const registered = String(
-      workerRow.registered_language || workerRow.language || ""
+      workerRow.language || ""
     ).toLowerCase();
 
     if (registered) {
