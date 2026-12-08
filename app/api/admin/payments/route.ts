@@ -5,10 +5,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CHAIRMAN_EMAIL = "tapbomba.ai@gmail.com";
-const MINIMUM_PAYOUT = 5000;
+const MINIMUM_PAYOUT = 1000;
 
-// >>> YOUR RATE - CHANGE ONLY HERE IF NA ₦30 <<<
-const RATE_PER_APPROVED_RECORDING = 20;
+// >>> CONFIRMED RULE - ₦30 for eligible, ₦0 for <60s <<<
+const RATE_PER_APPROVED_RECORDING = 30;
 
 function getEnv(name: string) {
   const value = process.env[name];
@@ -68,15 +68,30 @@ async function fetchAll(admin: any, table: string, select: string, filters?: (q:
   return all;
 }
 
+// CONFIRMED CALCULATION - used in BOTH GET and POST
+function calculateRecordingEarning(recording: {
+  duration: number | null;
+  earnings: number | null;
+}) {
+  if ((recording.duration ?? 0) < 60) return 0;
+
+  if ((recording.earnings ?? 0) > 0) {
+    return recording.earnings!;
+  }
+
+  return RATE_PER_APPROVED_RECORDING;
+}
+
 function calcApproved(recordings: any[]) {
   const map = new Map<string, { count: number; total: number }>();
   for (const r of recordings || []) {
     if (!r.worker_id) continue;
-    const earnings = Number(r.earnings || 0);
+    const earnings = calculateRecordingEarning(r);
     const cur = map.get(r.worker_id) || { count: 0, total: 0 };
-    cur.count += 1;
-    if (Number.isFinite(earnings) && earnings > 0) cur.total += earnings;
-    else cur.total += RATE_PER_APPROVED_RECORDING; // FIX for ₦0: use count x rate
+    if (earnings > 0) {
+      cur.count += 1;
+      cur.total += earnings;
+    }
     map.set(r.worker_id, cur);
   }
   return map;
@@ -89,7 +104,7 @@ export async function GET(request: NextRequest) {
   try {
     const workerProfiles = await fetchAll(admin, "worker_profiles", "worker_id, full_name, email, state, city");
     const workers = await fetchAll(admin, "workers", "worker_id, full_name, bank_name, account_number, account_name");
-    const recordings = await fetchAll(admin, "recordings", "worker_id, earnings, is_approved", (q) => q.eq("is_approved", true));
+    const recordings = await fetchAll(admin, "recordings", "worker_id, earnings, is_approved, duration", (q) => q.eq("is_approved", true));
     const payments = await fetchAll(admin, "payments", "id, worker_id, amount, payment_reference, payment_method, notes, paid_by, paid_at");
 
     // Sort payments newest first
@@ -177,20 +192,24 @@ export async function POST(request: NextRequest) {
     if (workerError) return NextResponse.json({ error: "Could not verify worker" }, { status: 500 });
     if (!worker) return NextResponse.json({ error: "Worker account not found" }, { status: 404 });
 
-    const { data: approvedRecordings, error: recordingsError } = await admin.from("recordings").select("earnings").eq("worker_id", workerId).eq("is_approved", true);
+    const { data: approvedRecordings, error: recordingsError } = await admin.from("recordings").select("earnings, duration").eq("worker_id", workerId).eq("is_approved", true);
     if (recordingsError) return NextResponse.json({ error: "Could not verify worker earnings" }, { status: 500 });
-    const approvedTotal = (approvedRecordings || []).reduce((sum, r: any) => {
-      const earnings = Number(r.earnings || 0);
-      if (Number.isFinite(earnings) && earnings > 0) return sum + earnings;
-      return sum + RATE_PER_APPROVED_RECORDING;
-    }, 0);
+    const approvedTotal = (approvedRecordings || []).reduce((sum, r: any) => sum + calculateRecordingEarning(r), 0);
 
     const { data: previousPayments, error: previousPaymentsError } = await admin.from("payments").select("amount").eq("worker_id", workerId);
     if (previousPaymentsError) return NextResponse.json({ error: "Could not verify previous payments" }, { status: 500 });
     const paidTotal = (previousPayments || []).reduce((sum, p: any) => { const v = Number(p.amount || 0); if (!Number.isFinite(v) || v <= 0) return sum; return sum + v; }, 0);
     const outstanding = Math.max(approvedTotal - paidTotal, 0);
 
-    if (outstanding < MINIMUM_PAYOUT) return NextResponse.json({ error: "Worker is below the ₦5,000 minimum payout.", approved_earnings: approvedTotal, already_paid: paidTotal, outstanding, minimum_payout: MINIMUM_PAYOUT }, { status: 400 });
+    if (outstanding < MINIMUM_PAYOUT) {
+      return NextResponse.json({
+        error: "Worker is below the ₦1,000 minimum payout.",
+        approved_earnings: approvedTotal,
+        already_paid: paidTotal,
+        outstanding,
+        minimum_payout: MINIMUM_PAYOUT,
+      }, { status: 400 });
+    }
     if (amount > outstanding) return NextResponse.json({ error: "Payment amount is greater than the worker's outstanding balance.", approved_earnings: approvedTotal, already_paid: paidTotal, outstanding, requested_payment: amount }, { status: 400 });
 
     const { data: duplicate, error: duplicateError } = await admin.from("payments").select("id").eq("payment_reference", paymentReference).maybeSingle();
